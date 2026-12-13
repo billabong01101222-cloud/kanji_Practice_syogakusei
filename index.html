@@ -242,7 +242,7 @@
       color: var(--muted);
     }
 
-    /* 左寄せ手書きキャンバス＋右余白（スワイプしやすく） */
+    /* 左寄せ手書きキャンバス＋右余白 */
     .canvas-row {
       display: flex;
       align-items: flex-start;
@@ -373,7 +373,7 @@
 
     .answer-kanji {
       font-size: 42px;
-      font-weight: 900;
+      font-weight: 500;
       color: var(--pink-dark);
       line-height: 1.2;
     }
@@ -1114,24 +1114,19 @@
           msgEl.textContent = `⭐ 今回の2問は 0点。おてほんを見て「つぎの2問」へ！`;
         }
       } else {
-        msgEl.textContent = `かいて「できた」をおすと 自動で まる／ばつ を はんていするよ！`;
+        msgEl.textContent = `かいて「できた！」をおすと 自動で まる／ばつ を はんていするよ！`;
       }
     }
 
-    // 正解漢字との重なり度・はみ出し度・画数目安から自動判定する関数
-    function evaluateAutoJudge(strokeCanvas, ghostKanji, expectedStrokes) {
-      const w = strokeCanvas.width;
-      const h = strokeCanvas.height;
-      const sCtx = strokeCanvas.getContext("2d");
-      const userData = sCtx.getImageData(0, 0, w, h).data;
-
-      let userInkCount = 0;
-      let minX = w, maxX = 0, minY = h, maxY = 0;
+    // キャンバス内のインクの外接矩形（バウンディングボックス）を取得
+    function getInkBounds(imageData, w, h, alphaThreshold) {
+      const data = imageData.data;
+      let minX = w, maxX = -1, minY = h, maxY = -1, count = 0;
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
-          const alpha = userData[(y * w + x) * 4 + 3];
-          if (alpha > 25) {
-            userInkCount++;
+          const a = data[(y * w + x) * 4 + 3];
+          if (a > alphaThreshold) {
+            count++;
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
@@ -1139,77 +1134,185 @@
           }
         }
       }
+      if (count === 0 || maxX < minX || maxY < minY) {
+        return { count: 0, minX: 0, maxX: 0, minY: 0, maxY: 0, width: 0, height: 0 };
+      }
+      return {
+        count,
+        minX,
+        maxX,
+        minY,
+        maxY,
+        width: maxX - minX + 1,
+        height: maxY - minY + 1
+      };
+    }
 
-      if (userInkCount < w * h * 0.012) {
+    // 外接矩形を 96x96 の正規化グリッドにフィットさせて比較用データを生成
+    function normalizeGlyph(sourceCanvas, bounds, normSize) {
+      const normCanvas = document.createElement("canvas");
+      normCanvas.width = normSize;
+      normCanvas.height = normSize;
+      const nCtx = normCanvas.getContext("2d");
+      nCtx.clearRect(0, 0, normSize, normSize);
+
+      const pad = Math.floor(normSize * 0.1);
+      const targetBox = normSize - pad * 2;
+      const scale = Math.min(targetBox / Math.max(1, bounds.width), targetBox / Math.max(1, bounds.height));
+      const drawW = bounds.width * scale;
+      const drawH = bounds.height * scale;
+      const offsetX = (normSize - drawW) / 2;
+      const offsetY = (normSize - drawH) / 2;
+
+      nCtx.drawImage(
+        sourceCanvas,
+        bounds.minX,
+        bounds.minY,
+        bounds.width,
+        bounds.height,
+        offsetX,
+        offsetY,
+        drawW,
+        drawH
+      );
+      return normCanvas;
+    }
+
+    // 厳格化した自動判定：細いお手本・正規化形状比較・カバー率＆はみ出し率・画数チェック
+    function evaluateAutoJudge(strokeCanvas, ghostKanji, expectedStrokes, drawnStrokeCount) {
+      const w = strokeCanvas.width;
+      const h = strokeCanvas.height;
+      const sCtx = strokeCanvas.getContext("2d");
+      const rawUserImg = sCtx.getImageData(0, 0, w, h);
+      const userBounds = getInkBounds(rawUserImg, w, h, 30);
+
+      if (userBounds.count < w * h * 0.008) {
         return { passed: false, reason: "描いた線が少なすぎます（白紙・点のみ）" };
       }
 
-      // 描いた範囲の縦横サイズチェック（極端に小さい点や線1本を弾く）
-      const spanW = maxX - minX;
-      const spanH = maxY - minY;
-      if (spanW < w * 0.14 && spanH < h * 0.14) {
+      // 「一」以外は極端に小さい落書きを弾く
+      if (ghostKanji !== "一" && userBounds.width < w * 0.16 && userBounds.height < h * 0.16) {
         return { passed: false, reason: "描いた大きさが小さすぎます" };
       }
 
-      // オフスクリーンにお手本を描画し、許容領域（少し太め）を作る
+      // 1) 画数チェック（expectedStrokes が設定されている場合）
+      if (expectedStrokes && drawnStrokeCount > 0) {
+        const diff = Math.abs(drawnStrokeCount - expectedStrokes);
+        const allowedDiff = expectedStrokes <= 3 ? 1 : expectedStrokes <= 7 ? 2 : 3;
+        if (diff > allowedDiff) {
+          return {
+            passed: false,
+            reason: `画数がちがいます（かいた画数: ${drawnStrokeCount}画 / 正解: ${expectedStrokes}画）`
+          };
+        }
+      }
+
+      // 2) 細いフォントでお手本を描画
       const refCanvas = document.createElement("canvas");
       refCanvas.width = w;
       refCanvas.height = h;
       const rCtx = refCanvas.getContext("2d");
       rCtx.clearRect(0, 0, w, h);
       rCtx.fillStyle = "#000";
-      const fontSize = Math.floor(w * 0.68);
-      rCtx.font = `900 ${fontSize}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
+      const fontSize = Math.floor(w * 0.66);
+      rCtx.font = `400 ${fontSize}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
       rCtx.textAlign = "center";
       rCtx.textBaseline = "middle";
-      rCtx.fillText(ghostKanji, w / 2, h / 2 + w * 0.018);
+      rCtx.fillText(ghostKanji, w / 2, h / 2 + w * 0.015);
 
-      // お手本領域を少し膨らませて「許容ゾーン」を作る
-      const tolCanvas = document.createElement("canvas");
-      tolCanvas.width = w;
-      tolCanvas.height = h;
-      const tCtx = tolCanvas.getContext("2d");
-      tCtx.filter = `blur(${Math.max(6, Math.floor(w * 0.035))}px)`;
-      tCtx.drawImage(refCanvas, 0, 0);
-      tCtx.filter = "none";
-      const tolData = tCtx.getImageData(0, 0, w, h).data;
-      const refData = rCtx.getImageData(0, 0, w, h).data;
-
-      let refPixels = 0;
-      let hitRefPixels = 0;
-      let hitTolPixels = 0;
-
-      const totalPx = w * h;
-      for (let i = 0; i < totalPx; i++) {
-        const idx = i * 4 + 3;
-        const isRef = refData[idx] > 40;
-        const isTol = tolData[idx] > 35;
-        const isUser = userData[idx] > 25;
-        if (isRef) refPixels++;
-        if (isUser && isRef) hitRefPixels++;
-        if (isUser && isTol) hitTolPixels++;
+      const refBounds = getInkBounds(rCtx.getImageData(0, 0, w, h), w, h, 40);
+      if (refBounds.count === 0) {
+        return { passed: false, reason: "お手本データの読み込みに失敗しました" };
       }
 
-      const overlapRate = refPixels > 0 ? hitRefPixels / refPixels : 0; // お手本コアへの重なり率
-      const insideRate = userInkCount > 0 ? hitTolPixels / userInkCount : 0; // 描いた線の許容枠内率
+      // 3) 外接矩形の縦横比（アスペクト比）が大きく異なる字を弾く（例：「一」と「丨」など）
+      const userAspect = userBounds.width / Math.max(1, userBounds.height);
+      const refAspect = refBounds.width / Math.max(1, refBounds.height);
+      const aspectRatio = userAspect / refAspect;
+      if (aspectRatio < 0.52 || aspectRatio > 1.9) {
+        return {
+          passed: false,
+          reason: "文字のたて・よこのバランスが大きくちがいます"
+        };
+      }
 
-      const pctOverlap = Math.round(overlapRate * 100);
-      const pctInside = Math.round(insideRate * 100);
+      // 4) 96x96 に正規化して、お手本の線とユーザー線の厳密な重なり・はみ出しを計測
+      const N = 96;
+      const normRef = normalizeGlyph(refCanvas, refBounds, N);
+      const normUser = normalizeGlyph(strokeCanvas, userBounds, N);
 
-      // 判定しきい値（手書きのゆらぎを許容しつつ、全然違う場所・落書き・白紙を弾く）
-      const minOverlap = ghostKanji.length >= 2 ? 0.14 : 0.18;
-      const minInside = 0.45;
+      // 許容帯（狭い膨張：1.5px相当）を作成
+      const dilateRef = document.createElement("canvas");
+      dilateRef.width = N;
+      dilateRef.height = N;
+      const dRefCtx = dilateRef.getContext("2d");
+      dRefCtx.filter = "blur(1.4px)";
+      dRefCtx.drawImage(normRef, 0, 0);
+      dRefCtx.filter = "none";
 
-      if (overlapRate >= minOverlap && insideRate >= minInside) {
+      const dilateUser = document.createElement("canvas");
+      dilateUser.width = N;
+      dilateUser.height = N;
+      const dUserCtx = dilateUser.getContext("2d");
+      dUserCtx.filter = "blur(1.4px)";
+      dUserCtx.drawImage(normUser, 0, 0);
+      dUserCtx.filter = "none";
+
+      const refCore = normRef.getContext("2d").getImageData(0, 0, N, N).data;
+      const userCore = normUser.getContext("2d").getImageData(0, 0, N, N).data;
+      const refBand = dRefCtx.getImageData(0, 0, N, N).data;
+      const userBand = dUserCtx.getImageData(0, 0, N, N).data;
+
+      let refTotal = 0;
+      let refCovered = 0;
+      let userTotal = 0;
+      let userMatched = 0;
+
+      for (let i = 0; i < N * N; i++) {
+        const a = i * 4 + 3;
+        const isRefCore = refCore[a] > 45;
+        const isUserCore = userCore[a] > 45;
+        const isRefBand = refBand[a] > 35;
+        const isUserBand = userBand[a] > 35;
+
+        if (isRefCore) {
+          refTotal++;
+          if (isUserBand) refCovered++;
+        }
+        if (isUserCore) {
+          userTotal++;
+          if (isRefBand) userMatched++;
+        }
+      }
+
+      // お手本の線のうち何%をなぞれているか（カバー率）
+      const coverRate = refTotal > 0 ? refCovered / refTotal : 0;
+      // 描いた線のうち何%がお手本の上に乗っているか（精度率）
+      const precisionRate = userTotal > 0 ? userMatched / userTotal : 0;
+      // 調和平均（F値）
+      const fScore = coverRate + precisionRate > 0
+        ? (2 * coverRate * precisionRate) / (coverRate + precisionRate)
+        : 0;
+
+      const pctCover = Math.round(coverRate * 100);
+      const pctPrecision = Math.round(precisionRate * 100);
+      const pctF = Math.round(fScore * 100);
+
+      // 厳格しきい値（「生」と「先」のようにパーツが違う字を確実に弾く水準）
+      const minCover = ghostKanji.length >= 2 ? 0.44 : 0.50;
+      const minPrecision = ghostKanji.length >= 2 ? 0.52 : 0.58;
+      const minF = ghostKanji.length >= 2 ? 0.50 : 0.56;
+
+      if (coverRate >= minCover && precisionRate >= minPrecision && fScore >= minF) {
         return {
           passed: true,
-          reason: `お手本との重なり ${pctOverlap}% / 枠内率 ${pctInside}%`
+          reason: `一致度 ${pctF}%（お手本カバー ${pctCover}% / 正確さ ${pctPrecision}%）`
         };
       }
 
       return {
         passed: false,
-        reason: `お手本との重なり ${pctOverlap}% / 枠内率 ${pctInside}%（形や位置を見比べてみよう）`
+        reason: `一致度 ${pctF}%（お手本カバー ${pctCover}% / 正確さ ${pctPrecision}%）— 形やパーツがちがいます`
       };
     }
 
@@ -1223,6 +1326,8 @@
 
       let drawing = false;
       let ghostVisible = false;
+      let strokeCount = 0;
+      let currentStrokeMoved = false;
 
       const strokeCanvas = document.createElement("canvas");
       strokeCanvas.width = size * dpr;
@@ -1231,7 +1336,7 @@
       sCtx.scale(dpr, dpr);
       sCtx.lineCap = "round";
       sCtx.lineJoin = "round";
-      sCtx.lineWidth = 13;
+      sCtx.lineWidth = 10; // 細めに調整して線同士が潰れにくくする
       sCtx.strokeStyle = "#0f172a";
 
       function drawGuideGrid() {
@@ -1254,11 +1359,12 @@
       function drawGhostOverlay() {
         if (!ghostVisible) return;
         ctx.save();
-        ctx.fillStyle = "rgba(37, 150, 190, 0.22)";
-        ctx.font = `900 ${Math.floor(size * 0.68)}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
+        // お手本の線幅も細く（font-weight: 400）シャープに表示
+        ctx.fillStyle = "rgba(37, 150, 190, 0.24)";
+        ctx.font = `400 ${Math.floor(size * 0.66)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(ghostKanji, size / 2, size / 2 + 5);
+        ctx.fillText(ghostKanji, size / 2, size / 2 + 4);
         ctx.restore();
       }
 
@@ -1271,6 +1377,7 @@
       canvas.addEventListener("pointerdown", (e) => {
         canvas.setPointerCapture(e.pointerId);
         drawing = true;
+        currentStrokeMoved = false;
         const rect = canvas.getBoundingClientRect();
         const x = ((e.clientX - rect.left) / rect.width) * size;
         const y = ((e.clientY - rect.top) / rect.height) * size;
@@ -1285,6 +1392,7 @@
         const y = ((e.clientY - rect.top) / rect.height) * size;
         sCtx.lineTo(x, y);
         sCtx.stroke();
+        currentStrokeMoved = true;
         composite();
       });
 
@@ -1292,6 +1400,9 @@
         if (!drawing) return;
         drawing = false;
         sCtx.closePath();
+        if (currentStrokeMoved) {
+          strokeCount++;
+        }
         composite();
       });
 
@@ -1304,6 +1415,7 @@
       return {
         clear() {
           sCtx.clearRect(0, 0, size, size);
+          strokeCount = 0;
           composite();
         },
         setGhost(visible, btn) {
@@ -1318,7 +1430,7 @@
           this.setGhost(!ghostVisible, btn);
         },
         runAutoJudge() {
-          return evaluateAutoJudge(strokeCanvas, ghostKanji, expectedStrokes);
+          return evaluateAutoJudge(strokeCanvas, ghostKanji, expectedStrokes, strokeCount);
         }
       };
     }
@@ -1409,14 +1521,12 @@
           controls.toggleGhost(ghostBtn);
         });
 
-        // 「こたえをみる」：答えと重ねお手本を表示（自動判定は押すまで未確定）
         document.getElementById(`check-${idx}`).addEventListener("click", () => {
           warnEl.textContent = "";
           document.getElementById(`reveal-${idx}`).classList.add("show");
           controls.setGhost(true, ghostBtn);
         });
 
-        // 「できた」：描いた線を自動判定して ⭕まる / ❌ばつ をセット
         document.getElementById(`done-${idx}`).addEventListener("click", () => {
           const result = controls.runAutoJudge();
           warnEl.textContent = "";
@@ -1425,7 +1535,6 @@
           setQuestionJudge(idx, result.passed ? "maru" : "batsu", result.reason);
         });
 
-        // 必要に応じた手動調整ボタン
         document.getElementById(`choice-maru-${idx}`).addEventListener("click", () => {
           setQuestionJudge(idx, "maru", "手動で ⭕ まる に調整しました");
         });
