@@ -766,20 +766,20 @@
 
     <div class="swipe-spacer">↕ 上下スワイプ余白 ↕</div>
 
-    <!-- 2問のテストエリア -->
+    <!-- 10問のテストエリア -->
     <div id="questions-container"></div>
 
     <div class="swipe-spacer">↕ さいごまでスワイプできます ↕</div>
   </div>
 
-  <!-- 固定フッター（今の結果・点数＆次の2問） -->
+  <!-- 固定フッター（今の結果・点数＆次の10問） -->
   <footer class="fixed-footer">
     <div class="fixed-footer-inner">
       <div>
         <div class="footer-scores">
           <div class="f-score-item">
-            <div class="f-score-label">いまの2問(1問5点)</div>
-            <div class="f-score-val" id="round-score">0 / 10点</div>
+            <div class="f-score-label" id="round-score-label">いまの10問(1問10点)</div>
+            <div class="f-score-val" id="round-score">0 / 100点</div>
           </div>
           <div class="f-score-item blue">
             <div class="f-score-label">100点満点</div>
@@ -791,11 +791,11 @@
           </div>
         </div>
         <div class="footer-msg-banner" id="footer-status-msg">
-          かいて「できた！」をおすと 自動で まる／ばつ を はんていするよ！
+          10問かいて「できた！」をおすと 自動で まる／ばつ を はんていするよ！
         </div>
       </div>
-      <button type="button" class="footer-next-btn" id="btn-new-2q">
-        🎲 つぎの2問
+      <button type="button" class="footer-next-btn" id="btn-new-10q">
+        🎲 つぎの10問
       </button>
     </div>
   </footer>
@@ -808,7 +808,7 @@
         <button type="button" class="close-btn" id="close-parent-modal">✕ とじる</button>
       </div>
       <p style="font-size:12px; color:#475569; margin:0 0 12px; line-height:1.6;">
-        ここで追加した漢字はブラウザに自動保存され、選んだ学年のランダム2問に出題されます。<br />
+        ここで追加した漢字はブラウザに自動保存され、選んだ学年のランダム10問に出題されます。<br />
         例：「青」／「あおい」／前「」・漢字にするひらがな「あおい」・後「 そら」
       </p>
 
@@ -877,6 +877,7 @@
 
   <script>
     const STORAGE_KEY = "wakuwaku_kanji_custom_v1";
+    const QUESTIONS_PER_ROUND = 10;
 
     const DEFAULT_KANJI_BANK = {
       1: [
@@ -915,7 +916,9 @@
         { kanji: "曜", strokes: 18, yomi: "よう", before: "にち", target: "よう", after: "び" },
         { kanji: "遠", strokes: 13, yomi: "とお", before: "", target: "とお", after: "くへ いく" },
         { kanji: "近", strokes: 7, yomi: "ちか", before: "えきの ", target: "ちか", after: "く" },
-        { kanji: "強", strokes: 11, yomi: "つよ", before: "", target: "つよ", after: "い ヒーロー" }
+        { kanji: "強", strokes: 11, yomi: "つよ", before: "", target: "つよ", after: "い ヒーロー" },
+        { kanji: "画", strokes: 8, yomi: "が", before: "え", target: "が", after: "を かく" },
+        { kanji: "海", strokes: 9, yomi: "うみ", before: "あおい ", target: "うみ", after: "に いく" }
       ],
       3: [
         { kanji: "泳", strokes: 8, yomi: "およ", before: "プールで ", target: "およ", after: "ぐ" },
@@ -925,7 +928,9 @@
         { kanji: "橋", strokes: 16, yomi: "はし", before: "かわに かかる ", target: "はし", after: "" },
         { kanji: "植", strokes: 12, yomi: "う", before: "はなを ", target: "う", after: "える" },
         { kanji: "速", strokes: 10, yomi: "はや", before: "でんしゃが ", target: "はや", after: "い" },
-        { kanji: "湯", strokes: 12, yomi: "ゆ", before: "あたたかい ", target: "ゆ", after: "ぶね" }
+        { kanji: "湯", strokes: 12, yomi: "ゆ", before: "あたたかい ", target: "ゆ", after: "ぶね" },
+        { kanji: "祭", strokes: 11, yomi: "まつ", before: "なつの ", target: "まつ", after: "り" },
+        { kanji: "笛", strokes: 11, yomi: "ふえ", before: "よこ", target: "ふえ", after: "を ふく" }
       ],
       4: [
         { kanji: "飛", strokes: 9, yomi: "と", before: "とりと ", target: "と", after: "ぶ" },
@@ -935,7 +940,9 @@
         { kanji: "願", strokes: 19, yomi: "ねが", before: "ほしに ", target: "ねが", after: "う" },
         { kanji: "希", strokes: 7, yomi: "き", before: "", target: "き", after: "ぼうの ひかり" },
         { kanji: "覚", strokes: 12, yomi: "おぼ", before: "かんじを ", target: "おぼ", after: "える" },
-        { kanji: "節", strokes: 15, yomi: "せつ", before: "き", target: "せつ", after: "の へんか" }
+        { kanji: "節", strokes: 15, yomi: "せつ", before: "き", target: "せつ", after: "の へんか" },
+        { kanji: "照", strokes: 13, yomi: "て", before: "ひかりが ", target: "て", after: "らす" },
+        { kanji: "栄", strokes: 9, yomi: "さか", before: "まちが ", target: "さか", after: "える" }
       ],
       5: [
         { kanji: "桜", strokes: 10, yomi: "さくら", before: "", target: "さくら", after: "が さく" },
@@ -945,7 +952,9 @@
         { kanji: "責", strokes: 11, yomi: "せき", before: "", target: "せき", after: "にんを もつ" },
         { kanji: "質", strokes: 15, yomi: "しつ", before: "し", target: "つもん", after: "する" },
         { kanji: "確", strokes: 15, yomi: "たし", before: "こたえを ", target: "たし", after: "かめる" },
-        { kanji: "豊", strokes: 13, yomi: "ゆた", before: "こころ ", target: "ゆた", after: "かに そだつ" }
+        { kanji: "豊", strokes: 13, yomi: "ゆた", before: "こころ ", target: "ゆた", after: "かに そだつ" },
+        { kanji: "賛", strokes: 15, yomi: "さん", before: "あいに ", target: "さん", after: "せいする" },
+        { kanji: "恩", strokes: 10, yomi: "おん", before: "おやの ", target: "おん", after: "を わすれない" }
       ],
       6: [
         { kanji: "尊", strokes: 12, yomi: "とうと", before: "いのちを ", target: "とうと", after: "ぶ" },
@@ -955,7 +964,9 @@
         { kanji: "誕", strokes: 15, yomi: "たん", before: "お", target: "たん", after: "じょうび" },
         { kanji: "誠", strokes: 13, yomi: "まこと", before: "", target: "まこと", after: "の こころ" },
         { kanji: "宝", strokes: 8, yomi: "たから", before: "たいせつな ", target: "たから", after: "もの" },
-        { kanji: "輝", strokes: 15, yomi: "かがや", before: "たいようが ", target: "かがや", after: "く" }
+        { kanji: "輝", strokes: 15, yomi: "かがや", before: "たいようが ", target: "かがや", after: "く" },
+        { kanji: "敬", strokes: 12, yomi: "けい", before: "としよりを ", target: "けい", after: "あいする" },
+        { kanji: "志", strokes: 7, yomi: "こころざし", before: "たかい ", target: "こころざし", after: "を もつ" }
       ]
     };
 
@@ -983,22 +994,26 @@
       return [...base, ...extra];
     }
 
-    const POINT_PER_QUESTION = 5;
     const MAX_HUNDRED_SCORE = 100;
 
     let currentGrade = 1;
     let currentQuestions = [];
-    let answersState = [null, null]; // null | "maru" | "batsu"
+    let answersState = []; // null | "maru" | "batsu"
     let hundredScore = 0;
     let totalCorrect = 0;
 
-    function pickRandomTwo(grade) {
+    function getPointPerQuestion() {
+      const count = Math.max(1, currentQuestions.length);
+      return Math.round(MAX_HUNDRED_SCORE / count);
+    }
+
+    function pickRandomTen(grade) {
       const pool = [...getBankForGrade(grade)];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      return pool.slice(0, 2);
+      return pool.slice(0, Math.min(QUESTIONS_PER_ROUND, pool.length));
     }
 
     function updatePoolCountBadge() {
@@ -1027,6 +1042,7 @@
     }
 
     function applyJudgeVisual(idx, status, detailText) {
+      const pts = getPointPerQuestion();
       const card = document.getElementById(`q-card-${idx}`);
       const wrap = document.getElementById(`canvas-wrap-${idx}`);
       const stamp = document.getElementById(`stamp-${idx}`);
@@ -1055,11 +1071,11 @@
         stamp.textContent = "⭕ まる";
         stamp.style.color = "#15803d";
         stamp.classList.add("show");
-        pill.textContent = "⭕ まる（+5点）";
+        pill.textContent = `⭕ まる（+${pts}点）`;
         pill.classList.add("maru");
-        doneBtn.textContent = "✅ まる（+5点）";
+        doneBtn.textContent = `✅ まる（+${pts}点）`;
         choiceMaru.classList.add("selected");
-        verdictEl.textContent = "🎉 自動はんてい：⭕ まる！（+5点）";
+        verdictEl.textContent = `🎉 自動はんてい：⭕ まる！（+${pts}点）`;
         verdictEl.style.color = "#15803d";
       } else if (status === "batsu") {
         card.classList.add("judged-batsu");
@@ -1081,12 +1097,13 @@
     }
 
     function setQuestionJudge(idx, nextStatus, detailText) {
+      const pts = getPointPerQuestion();
       const prev = answersState[idx];
       if (prev === "maru" && nextStatus !== "maru") {
-        hundredScore = Math.max(0, hundredScore - POINT_PER_QUESTION);
+        hundredScore = Math.max(0, hundredScore - pts);
         totalCorrect = Math.max(0, totalCorrect - 1);
       } else if (prev !== "maru" && nextStatus === "maru") {
-        hundredScore = Math.min(MAX_HUNDRED_SCORE, hundredScore + POINT_PER_QUESTION);
+        hundredScore = Math.min(MAX_HUNDRED_SCORE, hundredScore + pts);
         totalCorrect += 1;
       }
 
@@ -1098,23 +1115,29 @@
     }
 
     function updateScoreUI() {
-      const roundPts = answersState.reduce((sum, st) => sum + (st === "maru" ? POINT_PER_QUESTION : 0), 0);
-      document.getElementById("round-score").textContent = `${roundPts} / 10点`;
+      const qCount = currentQuestions.length;
+      const pts = getPointPerQuestion();
+      const maxRoundPts = pts * qCount;
+      const roundPts = answersState.reduce((sum, st) => sum + (st === "maru" ? pts : 0), 0);
+
+      document.getElementById("round-score-label").textContent = `いまの${qCount}問(1問${pts}点)`;
+      document.getElementById("round-score").textContent = `${roundPts} / ${maxRoundPts}点`;
       document.getElementById("hundred-score").textContent = `${hundredScore} / ${MAX_HUNDRED_SCORE}点`;
       document.getElementById("correct-count").textContent = `${totalCorrect} 問`;
 
-      const doneBoth = answersState[0] !== null && answersState[1] !== null;
+      const doneAll = qCount > 0 && answersState.every((st) => st !== null);
       const msgEl = document.getElementById("footer-status-msg");
-      if (doneBoth) {
-        if (roundPts === 10) {
-          msgEl.textContent = `⭐⭐⭐ 2問ぜんぶ ⭕まる（10点）！すごい！`;
-        } else if (roundPts === 5) {
-          msgEl.textContent = `⭐⭐ 今回の2問は 5点ゲット！つぎもいこう！`;
+      if (doneAll) {
+        const maruCnt = answersState.filter((st) => st === "maru").length;
+        if (maruCnt === qCount) {
+          msgEl.textContent = `⭐⭐⭐ ${qCount}問ぜんぶ ⭕まる（${roundPts}点）！すごい！`;
+        } else if (maruCnt >= Math.ceil(qCount * 0.7)) {
+          msgEl.textContent = `⭐⭐ ${qCount}問中 ${maruCnt}問せいかい（${roundPts}点）！いい調子！`;
         } else {
-          msgEl.textContent = `⭐ 今回の2問は 0点。おてほんを見て「つぎの2問」へ！`;
+          msgEl.textContent = `⭐ 今回の${qCount}問は ${roundPts}点。おてほんを見て「つぎの${QUESTIONS_PER_ROUND}問」へ！`;
         }
       } else {
-        msgEl.textContent = `かいて「できた！」をおすと 自動で まる／ばつ を はんていするよ！`;
+        msgEl.textContent = `${qCount}問かいて「できた！」をおすと 自動で まる／ばつ を はんていするよ！`;
       }
     }
 
@@ -1178,7 +1201,7 @@
       return normCanvas;
     }
 
-    // 厳格化した自動判定：細いお手本・正規化形状比較・カバー率＆はみ出し率・画数チェック
+    // 厳格化した自動判定：細いお手本・正規化形状比較・カバー率＆精度率・画数チェック
     function evaluateAutoJudge(strokeCanvas, ghostKanji, expectedStrokes, drawnStrokeCount) {
       const w = strokeCanvas.width;
       const h = strokeCanvas.height;
@@ -1190,12 +1213,10 @@
         return { passed: false, reason: "描いた線が少なすぎます（白紙・点のみ）" };
       }
 
-      // 「一」以外は極端に小さい落書きを弾く
       if (ghostKanji !== "一" && userBounds.width < w * 0.16 && userBounds.height < h * 0.16) {
         return { passed: false, reason: "描いた大きさが小さすぎます" };
       }
 
-      // 1) 画数チェック（expectedStrokes が設定されている場合）
       if (expectedStrokes && drawnStrokeCount > 0) {
         const diff = Math.abs(drawnStrokeCount - expectedStrokes);
         const allowedDiff = expectedStrokes <= 3 ? 1 : expectedStrokes <= 7 ? 2 : 3;
@@ -1207,7 +1228,6 @@
         }
       }
 
-      // 2) 細いフォントでお手本を描画
       const refCanvas = document.createElement("canvas");
       refCanvas.width = w;
       refCanvas.height = h;
@@ -1225,7 +1245,6 @@
         return { passed: false, reason: "お手本データの読み込みに失敗しました" };
       }
 
-      // 3) 外接矩形の縦横比（アスペクト比）が大きく異なる字を弾く（例：「一」と「丨」など）
       const userAspect = userBounds.width / Math.max(1, userBounds.height);
       const refAspect = refBounds.width / Math.max(1, refBounds.height);
       const aspectRatio = userAspect / refAspect;
@@ -1236,12 +1255,10 @@
         };
       }
 
-      // 4) 96x96 に正規化して、お手本の線とユーザー線の厳密な重なり・はみ出しを計測
       const N = 96;
       const normRef = normalizeGlyph(refCanvas, refBounds, N);
       const normUser = normalizeGlyph(strokeCanvas, userBounds, N);
 
-      // 許容帯（狭い膨張：1.5px相当）を作成
       const dilateRef = document.createElement("canvas");
       dilateRef.width = N;
       dilateRef.height = N;
@@ -1285,11 +1302,8 @@
         }
       }
 
-      // お手本の線のうち何%をなぞれているか（カバー率）
       const coverRate = refTotal > 0 ? refCovered / refTotal : 0;
-      // 描いた線のうち何%がお手本の上に乗っているか（精度率）
       const precisionRate = userTotal > 0 ? userMatched / userTotal : 0;
-      // 調和平均（F値）
       const fScore = coverRate + precisionRate > 0
         ? (2 * coverRate * precisionRate) / (coverRate + precisionRate)
         : 0;
@@ -1298,7 +1312,6 @@
       const pctPrecision = Math.round(precisionRate * 100);
       const pctF = Math.round(fScore * 100);
 
-      // 厳格しきい値（「生」と「先」のようにパーツが違う字を確実に弾く水準）
       const minCover = ghostKanji.length >= 2 ? 0.44 : 0.50;
       const minPrecision = ghostKanji.length >= 2 ? 0.52 : 0.58;
       const minF = ghostKanji.length >= 2 ? 0.50 : 0.56;
@@ -1336,7 +1349,7 @@
       sCtx.scale(dpr, dpr);
       sCtx.lineCap = "round";
       sCtx.lineJoin = "round";
-      sCtx.lineWidth = 10; // 細めに調整して線同士が潰れにくくする
+      sCtx.lineWidth = 10;
       sCtx.strokeStyle = "#0f172a";
 
       function drawGuideGrid() {
@@ -1359,7 +1372,6 @@
       function drawGhostOverlay() {
         if (!ghostVisible) return;
         ctx.save();
-        // お手本の線幅も細く（font-weight: 400）シャープに表示
         ctx.fillStyle = "rgba(37, 150, 190, 0.24)";
         ctx.font = `400 ${Math.floor(size * 0.66)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
         ctx.textAlign = "center";
@@ -1444,8 +1456,9 @@
     }
 
     function startNewRound() {
-      currentQuestions = pickRandomTwo(currentGrade);
-      answersState = [null, null];
+      currentQuestions = pickRandomTen(currentGrade);
+      answersState = new Array(currentQuestions.length).fill(null);
+      const pts = getPointPerQuestion();
       updateScoreUI();
 
       const container = document.getElementById("questions-container");
@@ -1457,7 +1470,7 @@
         card.id = `q-card-${idx}`;
         card.innerHTML = `
           <div class="q-badge-row">
-            <span class="q-num-badge">だい ${idx + 1} もん（${currentGrade}ねん・5点）</span>
+            <span class="q-num-badge">だい ${idx + 1} もん／全${currentQuestions.length}もん（${currentGrade}ねん・${pts}点）</span>
             <span class="q-status-pill" id="status-pill-${idx}">未判定</span>
           </div>
           <div class="prompt-box">
@@ -1700,7 +1713,7 @@
       updatePoolCountBadge();
     });
 
-    document.getElementById("btn-new-2q").addEventListener("click", () => {
+    document.getElementById("btn-new-10q").addEventListener("click", () => {
       if (hundredScore >= MAX_HUNDRED_SCORE) {
         hundredScore = 0;
       }
