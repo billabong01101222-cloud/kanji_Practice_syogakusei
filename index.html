@@ -278,12 +278,12 @@
       top: 8px;
       right: 8px;
       pointer-events: none;
-      font-size: 26px;
+      font-size: 22px;
       font-weight: 900;
       line-height: 1;
-      padding: 2px 8px;
+      padding: 4px 8px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       display: none;
     }
 
@@ -322,7 +322,7 @@
       justify-content: flex-start;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .tool-btn {
@@ -330,8 +330,8 @@
       background: #f8fafc;
       color: var(--ink);
       border-radius: 14px;
-      padding: 7px 13px;
-      font-size: 12.5px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -340,6 +340,14 @@
       background: #e0e7ff;
       border-color: var(--purple);
       color: #4c1d95;
+    }
+
+    .warn-text {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #e11d48;
+      margin-bottom: 6px;
     }
 
     /* 答え合わせ＆まる・ばつ選択バー */
@@ -389,7 +397,7 @@
     }
 
     .marubatsu-picker-label {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 900;
       color: #78350f;
       margin-bottom: 8px;
@@ -406,7 +414,7 @@
       background: #dcfce7;
       color: #14532d;
       border-radius: 14px;
-      padding: 10px;
+      padding: 11px 8px;
       font-size: 15px;
       font-weight: 900;
       cursor: pointer;
@@ -423,7 +431,7 @@
       background: #ffe4e6;
       color: #881337;
       border-radius: 14px;
-      padding: 10px;
+      padding: 11px 8px;
       font-size: 15px;
       font-weight: 900;
       cursor: pointer;
@@ -455,23 +463,25 @@
 
     .btn-done {
       border: none;
-      background: linear-gradient(135deg, var(--green), #22c55e);
-      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1e293b;
       border-radius: 16px;
       padding: 12px 10px;
       font-size: 14px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(34, 197, 94, 0.28);
+      box-shadow: 0 5px 14px rgba(245, 158, 11, 0.28);
     }
 
     .btn-done.is-maru {
-      background: linear-gradient(135deg, #16a34a, #15803d);
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
       outline: 3px solid #86efac;
     }
 
     .btn-done.is-batsu {
       background: linear-gradient(135deg, #fb7185, #e11d48);
+      color: #fff;
       outline: 3px solid #fda4af;
     }
 
@@ -783,7 +793,7 @@
           </div>
         </div>
         <div class="footer-msg-banner" id="footer-status-msg">
-          「できた！」をおして ⭕まる か ❌ばつ を えらぼう！
+          「できた」をおして ⭕まる か ❌ばつ を えらぼう！
         </div>
       </div>
       <button type="button" class="footer-next-btn" id="btn-new-2q">
@@ -1038,12 +1048,12 @@
       if (status === "maru") {
         card.classList.add("judged-maru");
         wrap.classList.add("maru");
-        stamp.textContent = "⭕ まる！";
+        stamp.textContent = "⭕ まる";
         stamp.style.color = "#15803d";
         stamp.classList.add("show");
         pill.textContent = "⭕ まる（+5点）";
         pill.classList.add("maru");
-        doneBtn.textContent = "✅ できた：⭕ まる";
+        doneBtn.textContent = "✅ まる（変更可）";
         doneBtn.classList.add("is-maru");
         choiceMaru.classList.add("selected");
       } else if (status === "batsu") {
@@ -1054,12 +1064,12 @@
         stamp.classList.add("show");
         pill.textContent = "❌ ばつ（0点）";
         pill.classList.add("batsu");
-        doneBtn.textContent = "⭕/❌ できた（ばつ）";
+        doneBtn.textContent = "❌ ばつ（変更可）";
         doneBtn.classList.add("is-batsu");
         choiceBatsu.classList.add("selected");
       } else {
         pill.textContent = "未判定";
-        doneBtn.textContent = "⭕ できた（まる/ばつ）";
+        doneBtn.textContent = "✏️ できた（まる/ばつ）";
       }
     }
 
@@ -1114,6 +1124,16 @@
       let drawing = false;
       let ghostVisible = false;
 
+      const strokeCanvas = document.createElement("canvas");
+      strokeCanvas.width = size * dpr;
+      strokeCanvas.height = size * dpr;
+      const sCtx = strokeCanvas.getContext("2d");
+      sCtx.scale(dpr, dpr);
+      sCtx.lineCap = "round";
+      sCtx.lineJoin = "round";
+      sCtx.lineWidth = 13;
+      sCtx.strokeStyle = "#0f172a";
+
       function drawGuideGrid() {
         ctx.save();
         ctx.clearRect(0, 0, size, size);
@@ -1128,30 +1148,24 @@
         ctx.lineTo(size - 12, size / 2);
         ctx.stroke();
         ctx.setLineDash([]);
-
-        if (ghostVisible) {
-          ctx.fillStyle = "rgba(37, 150, 190, 0.15)";
-          ctx.font = `900 ${Math.floor(size * 0.68)}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(ghostKanji, size / 2, size / 2 + 5);
-        }
         ctx.restore();
       }
 
-      const strokeCanvas = document.createElement("canvas");
-      strokeCanvas.width = size * dpr;
-      strokeCanvas.height = size * dpr;
-      const sCtx = strokeCanvas.getContext("2d");
-      sCtx.scale(dpr, dpr);
-      sCtx.lineCap = "round";
-      sCtx.lineJoin = "round";
-      sCtx.lineWidth = 13;
-      sCtx.strokeStyle = "#0f172a";
+      function drawGhostOverlay() {
+        if (!ghostVisible) return;
+        ctx.save();
+        ctx.fillStyle = "rgba(37, 150, 190, 0.22)";
+        ctx.font = `900 ${Math.floor(size * 0.68)}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ghostKanji, size / 2, size / 2 + 5);
+        ctx.restore();
+      }
 
       function composite() {
         drawGuideGrid();
         ctx.drawImage(strokeCanvas, 0, 0, size, size);
+        drawGhostOverlay();
       }
 
       canvas.addEventListener("pointerdown", (e) => {
@@ -1192,11 +1206,24 @@
           sCtx.clearRect(0, 0, size, size);
           composite();
         },
-        toggleGhost(btn) {
-          ghostVisible = !ghostVisible;
-          btn.classList.toggle("active", ghostVisible);
-          btn.textContent = ghostVisible ? "👀 おてほん：ON" : "👀 うすいおてほん";
+        setGhost(visible, btn) {
+          ghostVisible = visible;
+          if (btn) {
+            btn.classList.toggle("active", ghostVisible);
+            btn.textContent = ghostVisible ? "👀 おてほん：ON" : "👀 おてほんをかさねる";
+          }
           composite();
+        },
+        toggleGhost(btn) {
+          this.setGhost(!ghostVisible, btn);
+        },
+        hasEnoughStrokes() {
+          const data = sCtx.getImageData(0, 0, strokeCanvas.width, strokeCanvas.height).data;
+          let count = 0;
+          for (let i = 3; i < data.length; i += 4) {
+            if (data[i] > 20) count++;
+          }
+          return count > strokeCanvas.width * strokeCanvas.height * 0.015;
         }
       };
     }
@@ -1247,8 +1274,9 @@
 
           <div class="canvas-tools">
             <button type="button" class="tool-btn" id="clear-${idx}">🧹 けす</button>
-            <button type="button" class="tool-btn" id="ghost-${idx}">👀 うすいおてほん</button>
+            <button type="button" class="tool-btn" id="ghost-${idx}">👀 おてほんをかさねる</button>
           </div>
+          <div class="warn-text" id="warn-${idx}"></div>
 
           <div class="answer-reveal" id="reveal-${idx}">
             <div style="font-size:12px; font-weight:800; color:#92400e;">こたえ</div>
@@ -1256,7 +1284,7 @@
             <div class="answer-yomi">よみかた：${escapeHtml(q.yomi || "—")}</div>
 
             <div class="marubatsu-picker" id="picker-${idx}">
-              <div class="marubatsu-picker-label">どっちにする？（タップで まる／ばつ）</div>
+              <div class="marubatsu-picker-label">おてほんと くらべて まる／ばつ を えらぼう！</div>
               <div class="marubatsu-choice-row">
                 <button type="button" class="choice-maru-btn" id="choice-maru-${idx}">⭕ まる（+5点）</button>
                 <button type="button" class="choice-batsu-btn" id="choice-batsu-${idx}">❌ ばつ（0点）</button>
@@ -1266,36 +1294,52 @@
 
           <div class="action-row">
             <button type="button" class="btn-primary" id="check-${idx}">✨ こたえを みる</button>
-            <button type="button" class="btn-done" id="done-${idx}">⭕ できた（まる/ばつ）</button>
+            <button type="button" class="btn-done" id="done-${idx}">✏️ できた（まる/ばつ）</button>
           </div>
         `;
         container.appendChild(card);
 
         const canvas = document.getElementById(`canvas-${idx}`);
         const controls = setupCanvas(canvas, q.kanji);
-
-        document.getElementById(`clear-${idx}`).addEventListener("click", () => controls.clear());
+        const warnEl = document.getElementById(`warn-${idx}`);
         const ghostBtn = document.getElementById(`ghost-${idx}`);
-        ghostBtn.addEventListener("click", () => controls.toggleGhost(ghostBtn));
 
-        document.getElementById(`check-${idx}`).addEventListener("click", () => {
-          document.getElementById(`reveal-${idx}`).classList.add("show");
-          document.getElementById(`picker-${idx}`).classList.add("show");
+        document.getElementById(`clear-${idx}`).addEventListener("click", () => {
+          warnEl.textContent = "";
+          controls.clear();
         });
 
-        document.getElementById(`done-${idx}`).addEventListener("click", () => {
+        ghostBtn.addEventListener("click", () => {
+          controls.toggleGhost(ghostBtn);
+        });
+
+        // 「こたえをみる」：答えと重ねお手本を表示（点数は変わらない）
+        document.getElementById(`check-${idx}`).addEventListener("click", () => {
+          warnEl.textContent = "";
           document.getElementById(`reveal-${idx}`).classList.add("show");
           document.getElementById(`picker-${idx}`).classList.add("show");
-          if (answersState[idx] === null) {
-            setQuestionJudge(idx, "maru");
+          controls.setGhost(true, ghostBtn);
+        });
+
+        // 「できた」：自動マル付けはせず、描きかけチェック＋答え＆まる/ばつ選択を表示
+        document.getElementById(`done-${idx}`).addEventListener("click", () => {
+          if (!controls.hasEnoughStrokes()) {
+            warnEl.textContent = "まだ あまり かけていないよ！わくのなかに かいてみてね。";
+            return;
           }
+          warnEl.textContent = "";
+          document.getElementById(`reveal-${idx}`).classList.add("show");
+          document.getElementById(`picker-${idx}`).classList.add("show");
+          controls.setGhost(true, ghostBtn);
         });
 
         document.getElementById(`choice-maru-${idx}`).addEventListener("click", () => {
+          warnEl.textContent = "";
           setQuestionJudge(idx, "maru");
         });
 
         document.getElementById(`choice-batsu-${idx}`).addEventListener("click", () => {
+          warnEl.textContent = "";
           setQuestionJudge(idx, "batsu");
         });
       });
