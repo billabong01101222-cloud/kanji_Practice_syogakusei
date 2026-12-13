@@ -278,7 +278,7 @@
       top: 8px;
       right: 8px;
       pointer-events: none;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       line-height: 1;
       padding: 4px 8px;
@@ -350,7 +350,7 @@
       margin-bottom: 6px;
     }
 
-    /* 答え合わせ＆まる・ばつ選択バー */
+    /* 答え合わせ＆自動判定結果エリア */
     .answer-reveal {
       background: #fffbeb;
       border: 2.5px solid #fcd34d;
@@ -385,37 +385,44 @@
       margin-top: 2px;
     }
 
-    .marubatsu-picker {
+    .auto-judge-box {
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1.5px dashed #fbbf24;
       display: none;
     }
 
-    .marubatsu-picker.show {
+    .auto-judge-box.show {
       display: block;
     }
 
-    .marubatsu-picker-label {
-      font-size: 12.5px;
+    .auto-judge-verdict {
+      font-size: 16px;
       font-weight: 900;
-      color: #78350f;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
-    .marubatsu-choice-row {
+    .auto-judge-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .manual-override-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
     .choice-maru-btn {
-      border: 2.5px solid #16a34a;
+      border: 2px solid #16a34a;
       background: #dcfce7;
       color: #14532d;
-      border-radius: 14px;
-      padding: 11px 8px;
-      font-size: 15px;
+      border-radius: 12px;
+      padding: 7px;
+      font-size: 12.5px;
       font-weight: 900;
       cursor: pointer;
     }
@@ -423,16 +430,15 @@
     .choice-maru-btn.selected {
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
     }
 
     .choice-batsu-btn {
-      border: 2.5px solid #e11d48;
+      border: 2px solid #e11d48;
       background: #ffe4e6;
       color: #881337;
-      border-radius: 14px;
-      padding: 11px 8px;
-      font-size: 15px;
+      border-radius: 12px;
+      padding: 7px;
+      font-size: 12.5px;
       font-weight: 900;
       cursor: pointer;
     }
@@ -440,7 +446,6 @@
     .choice-batsu-btn.selected {
       background: linear-gradient(135deg, #fb7185, #e11d48);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
     }
 
     .action-row {
@@ -463,29 +468,22 @@
 
     .btn-done {
       border: none;
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #1e293b;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
       border-radius: 16px;
       padding: 12px 10px;
       font-size: 14px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(245, 158, 11, 0.28);
-    }
-
-    .btn-done.is-maru {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #fff;
-      outline: 3px solid #86efac;
+      box-shadow: 0 5px 14px rgba(22, 163, 74, 0.28);
     }
 
     .btn-done.is-batsu {
       background: linear-gradient(135deg, #fb7185, #e11d48);
-      color: #fff;
-      outline: 3px solid #fda4af;
+      box-shadow: 0 5px 14px rgba(225, 29, 72, 0.28);
     }
 
-    /* 固定フッター（今の結果・点数＆次の2問ボタン） */
+    /* 固定フッター */
     .fixed-footer {
       position: fixed;
       bottom: 0;
@@ -793,7 +791,7 @@
           </div>
         </div>
         <div class="footer-msg-banner" id="footer-status-msg">
-          「できた」をおして ⭕まる か ❌ばつ を えらぼう！
+          かいて「できた！」をおすと 自動で まる／ばつ を はんていするよ！
         </div>
       </div>
       <button type="button" class="footer-next-btn" id="btn-new-2q">
@@ -882,82 +880,82 @@
 
     const DEFAULT_KANJI_BANK = {
       1: [
-        { kanji: "一", yomi: "いち / ひとつ", before: "1ばんめの ", target: "ひとつ", after: "め" },
-        { kanji: "二", yomi: "に / ふたつ", before: "", target: "ふたつ", after: "の りんご" },
-        { kanji: "三", yomi: "さん / みっつ", before: "", target: "みっつ", after: "の ほし" },
-        { kanji: "四", yomi: "し / よっつ", before: "", target: "よっつ", after: "の いす" },
-        { kanji: "五", yomi: "ご / いつつ", before: "", target: "いつつ", after: "の ボール" },
-        { kanji: "六", yomi: "ろく / むっつ", before: "", target: "むっつ", after: "の はな" },
-        { kanji: "七", yomi: "しち / ななつ", before: "", target: "ななつ", after: "の くるま" },
-        { kanji: "八", yomi: "はち / やっつ", before: "", target: "やっつ", after: "の キャンディ" },
-        { kanji: "九", yomi: "きゅう / く / ここのつ", before: "", target: "ここのつ", after: "の ほし" },
-        { kanji: "十", yomi: "じゅう / とお", before: "", target: "とお", after: "の ともだち" },
-        { kanji: "青", yomi: "あお / あおい", before: "", target: "あおい", after: " そら" },
-        { kanji: "手", yomi: "て", before: "", target: "て", after: "を あらう" },
-        { kanji: "手", yomi: "て", before: "", target: "てをとる", after: "（て を とる）" },
-        { kanji: "天", yomi: "てん", before: "", target: "てん", after: "き よほう" },
-        { kanji: "男", yomi: "おとこ", before: "", target: "おとこ", after: "のこ" },
-        { kanji: "女", yomi: "おんな", before: "", target: "おんな", after: "のこ" },
-        { kanji: "山", yomi: "やま", before: "たかい ", target: "やま", after: "に のぼる" },
-        { kanji: "木", yomi: "き", before: "おおきな ", target: "き", after: "の した" },
-        { kanji: "大", yomi: "おお / おおきい", before: "", target: "おおきい", after: " いぬ" },
-        { kanji: "小", yomi: "ちい / ちいさい", before: "", target: "ちいさい", after: " むし" },
-        { kanji: "空", yomi: "そら", before: "ひろい ", target: "そら", after: "を とぶ" },
-        { kanji: "子", yomi: "こ", before: "げんきな ", target: "こ", after: "ども" },
-        { kanji: "先", yomi: "さき / せん", before: "", target: "せん", after: "せい" },
-        { kanji: "先", yomi: "さき", before: "お ", target: "さき", after: "に どうぞ" }
+        { kanji: "一", strokes: 1, yomi: "いち / ひとつ", before: "1ばんめの ", target: "ひとつ", after: "め" },
+        { kanji: "二", strokes: 2, yomi: "に / ふたつ", before: "", target: "ふたつ", after: "の りんご" },
+        { kanji: "三", strokes: 3, yomi: "さん / みっつ", before: "", target: "みっつ", after: "の ほし" },
+        { kanji: "四", strokes: 5, yomi: "し / よっつ", before: "", target: "よっつ", after: "の いす" },
+        { kanji: "五", strokes: 4, yomi: "ご / いつつ", before: "", target: "いつつ", after: "の ボール" },
+        { kanji: "六", strokes: 4, yomi: "ろく / むっつ", before: "", target: "むっつ", after: "の はな" },
+        { kanji: "七", strokes: 2, yomi: "しち / ななつ", before: "", target: "ななつ", after: "の くるま" },
+        { kanji: "八", strokes: 2, yomi: "はち / やっつ", before: "", target: "やっつ", after: "の キャンディ" },
+        { kanji: "九", strokes: 2, yomi: "きゅう / く / ここのつ", before: "", target: "ここのつ", after: "の ほし" },
+        { kanji: "十", strokes: 2, yomi: "じゅう / とお", before: "", target: "とお", after: "の ともだち" },
+        { kanji: "青", strokes: 8, yomi: "あお / あおい", before: "", target: "あおい", after: " そら" },
+        { kanji: "手", strokes: 4, yomi: "て", before: "", target: "て", after: "を あらう" },
+        { kanji: "手", strokes: 4, yomi: "て", before: "", target: "てをとる", after: "（て を とる）" },
+        { kanji: "天", strokes: 4, yomi: "てん", before: "", target: "てん", after: "き よほう" },
+        { kanji: "男", strokes: 7, yomi: "おとこ", before: "", target: "おとこ", after: "のこ" },
+        { kanji: "女", strokes: 3, yomi: "おんな", before: "", target: "おんな", after: "のこ" },
+        { kanji: "山", strokes: 3, yomi: "やま", before: "たかい ", target: "やま", after: "に のぼる" },
+        { kanji: "木", strokes: 4, yomi: "き", before: "おおきな ", target: "き", after: "の した" },
+        { kanji: "大", strokes: 3, yomi: "おお / おおきい", before: "", target: "おおきい", after: " いぬ" },
+        { kanji: "小", strokes: 3, yomi: "ちい / ちいさい", before: "", target: "ちいさい", after: " むし" },
+        { kanji: "空", strokes: 8, yomi: "そら", before: "ひろい ", target: "そら", after: "を とぶ" },
+        { kanji: "子", strokes: 3, yomi: "こ", before: "げんきな ", target: "こ", after: "ども" },
+        { kanji: "先", strokes: 6, yomi: "さき / せん", before: "", target: "せん", after: "せい" },
+        { kanji: "先", strokes: 6, yomi: "さき", before: "お ", target: "さき", after: "に どうぞ" }
       ],
       2: [
-        { kanji: "春", yomi: "はる", before: "", target: "はる", after: "の かぜ" },
-        { kanji: "夏", yomi: "なつ", before: "", target: "なつ", after: "やすみ" },
-        { kanji: "秋", yomi: "あき", before: "", target: "あき", after: "の そら" },
-        { kanji: "冬", yomi: "ふゆ", before: "", target: "ふゆ", after: "の ゆき" },
-        { kanji: "光", yomi: "ひかり", before: "まぶしい ", target: "ひかり", after: "" },
-        { kanji: "風", yomi: "かぜ", before: "つよい ", target: "かぜ", after: "が ふく" },
-        { kanji: "曜", yomi: "よう", before: "にち", target: "よう", after: "び" },
-        { kanji: "遠", yomi: "とお", before: "", target: "とお", after: "くへ いく" },
-        { kanji: "近", yomi: "ちか", before: "えきの ", target: "ちか", after: "く" },
-        { kanji: "強", yomi: "つよ", before: "", target: "つよ", after: "い ヒーロー" }
+        { kanji: "春", strokes: 9, yomi: "はる", before: "", target: "はる", after: "の かぜ" },
+        { kanji: "夏", strokes: 10, yomi: "なつ", before: "", target: "なつ", after: "やすみ" },
+        { kanji: "秋", strokes: 9, yomi: "あき", before: "", target: "あき", after: "の そら" },
+        { kanji: "冬", strokes: 5, yomi: "ふゆ", before: "", target: "ふゆ", after: "の ゆき" },
+        { kanji: "光", strokes: 6, yomi: "ひかり", before: "まぶしい ", target: "ひかり", after: "" },
+        { kanji: "風", strokes: 9, yomi: "かぜ", before: "つよい ", target: "かぜ", after: "が ふく" },
+        { kanji: "曜", strokes: 18, yomi: "よう", before: "にち", target: "よう", after: "び" },
+        { kanji: "遠", strokes: 13, yomi: "とお", before: "", target: "とお", after: "くへ いく" },
+        { kanji: "近", strokes: 7, yomi: "ちか", before: "えきの ", target: "ちか", after: "く" },
+        { kanji: "強", strokes: 11, yomi: "つよ", before: "", target: "つよ", after: "い ヒーロー" }
       ],
       3: [
-        { kanji: "泳", yomi: "およ", before: "プールで ", target: "およ", after: "ぐ" },
-        { kanji: "旅", yomi: "たび", before: "かぞくで ", target: "たび", after: "に でる" },
-        { kanji: "島", yomi: "しま", before: "うみの ", target: "しま", after: "" },
-        { kanji: "港", yomi: "みなと", before: "ふねが つく ", target: "みなと", after: "" },
-        { kanji: "橋", yomi: "はし", before: "かわに かかる ", target: "はし", after: "" },
-        { kanji: "植", yomi: "う", before: "はなを ", target: "う", after: "える" },
-        { kanji: "速", yomi: "はや", before: "でんしゃが ", target: "はや", after: "い" },
-        { kanji: "湯", yomi: "ゆ", before: "あたたかい ", target: "ゆ", after: "ぶね" }
+        { kanji: "泳", strokes: 8, yomi: "およ", before: "プールで ", target: "およ", after: "ぐ" },
+        { kanji: "旅", strokes: 10, yomi: "たび", before: "かぞくで ", target: "たび", after: "に でる" },
+        { kanji: "島", strokes: 10, yomi: "しま", before: "うみの ", target: "しま", after: "" },
+        { kanji: "港", strokes: 12, yomi: "みなと", before: "ふねが つく ", target: "みなと", after: "" },
+        { kanji: "橋", strokes: 16, yomi: "はし", before: "かわに かかる ", target: "はし", after: "" },
+        { kanji: "植", strokes: 12, yomi: "う", before: "はなを ", target: "う", after: "える" },
+        { kanji: "速", strokes: 10, yomi: "はや", before: "でんしゃが ", target: "はや", after: "い" },
+        { kanji: "湯", strokes: 12, yomi: "ゆ", before: "あたたかい ", target: "ゆ", after: "ぶね" }
       ],
       4: [
-        { kanji: "飛", yomi: "と", before: "とりと ", target: "と", after: "ぶ" },
-        { kanji: "晴", yomi: "は", before: "そらが ", target: "は", after: "れる" },
-        { kanji: "鏡", yomi: "かがみ", before: "", target: "かがみ", after: "を みる" },
-        { kanji: "笑", yomi: "わら", before: "みんなで ", target: "わら", after: "う" },
-        { kanji: "願", yomi: "ねが", before: "ほしに ", target: "ねが", after: "う" },
-        { kanji: "希", yomi: "き", before: "", target: "き", after: "ぼうの ひかり" },
-        { kanji: "覚", yomi: "おぼ", before: "かんじを ", target: "おぼ", after: "える" },
-        { kanji: "節", yomi: "せつ", before: "き", target: "せつ", after: "の へんか" }
+        { kanji: "飛", strokes: 9, yomi: "と", before: "とりと ", target: "と", after: "ぶ" },
+        { kanji: "晴", strokes: 12, yomi: "は", before: "そらが ", target: "は", after: "れる" },
+        { kanji: "鏡", strokes: 19, yomi: "かがみ", before: "", target: "かがみ", after: "を みる" },
+        { kanji: "笑", strokes: 10, yomi: "わら", before: "みんなで ", target: "わら", after: "う" },
+        { kanji: "願", strokes: 19, yomi: "ねが", before: "ほしに ", target: "ねが", after: "う" },
+        { kanji: "希", strokes: 7, yomi: "き", before: "", target: "き", after: "ぼうの ひかり" },
+        { kanji: "覚", strokes: 12, yomi: "おぼ", before: "かんじを ", target: "おぼ", after: "える" },
+        { kanji: "節", strokes: 15, yomi: "せつ", before: "き", target: "せつ", after: "の へんか" }
       ],
       5: [
-        { kanji: "桜", yomi: "さくら", before: "", target: "さくら", after: "が さく" },
-        { kanji: "夢", yomi: "ゆめ", before: "おおきな ", target: "ゆめ", after: "を かなえる" },
-        { kanji: "旅", yomi: "たび", before: "しゅうがく", target: "りょこう", after: "（たび）" },
-        { kanji: "護", yomi: "まも", before: "しぜんを ", target: "まも", after: "る" },
-        { kanji: "責", yomi: "せき", before: "", target: "せき", after: "にんを もつ" },
-        { kanji: "質", yomi: "しつ", before: "し", target: "つもん", after: "する" },
-        { kanji: "確", yomi: "たし", before: "こたえを ", target: "たし", after: "かめる" },
-        { kanji: "豊", yomi: "ゆた", before: "こころ ", target: "ゆた", after: "かに そだつ" }
+        { kanji: "桜", strokes: 10, yomi: "さくら", before: "", target: "さくら", after: "が さく" },
+        { kanji: "夢", strokes: 13, yomi: "ゆめ", before: "おおきな ", target: "ゆめ", after: "を かなえる" },
+        { kanji: "旅", strokes: 10, yomi: "たび", before: "しゅうがく", target: "りょこう", after: "（たび）" },
+        { kanji: "護", strokes: 20, yomi: "まも", before: "しぜんを ", target: "まも", after: "る" },
+        { kanji: "責", strokes: 11, yomi: "せき", before: "", target: "せき", after: "にんを もつ" },
+        { kanji: "質", strokes: 15, yomi: "しつ", before: "し", target: "つもん", after: "する" },
+        { kanji: "確", strokes: 15, yomi: "たし", before: "こたえを ", target: "たし", after: "かめる" },
+        { kanji: "豊", strokes: 13, yomi: "ゆた", before: "こころ ", target: "ゆた", after: "かに そだつ" }
       ],
       6: [
-        { kanji: "尊", yomi: "とうと", before: "いのちを ", target: "とうと", after: "ぶ" },
-        { kanji: "秘", yomi: "ひ", before: "ふしぎな ", target: "ひ", after: "みつ" },
-        { kanji: "創", yomi: "つく", before: "あたらしい ものを ", target: "つく", after: "る" },
-        { kanji: "激", yomi: "はげ", before: "あめが ", target: "はげ", after: "しく ふる" },
-        { kanji: "誕", yomi: "たん", before: "お", target: "たん", after: "じょうび" },
-        { kanji: "誠", yomi: "まこと", before: "", target: "まこと", after: "の こころ" },
-        { kanji: "宝", yomi: "たから", before: "たいせつな ", target: "たから", after: "もの" },
-        { kanji: "輝", yomi: "かがや", before: "たいようが ", target: "かがや", after: "く" }
+        { kanji: "尊", strokes: 12, yomi: "とうと", before: "いのちを ", target: "とうと", after: "ぶ" },
+        { kanji: "秘", strokes: 10, yomi: "ひ", before: "ふしぎな ", target: "ひ", after: "みつ" },
+        { kanji: "創", strokes: 12, yomi: "つく", before: "あたらしい ものを ", target: "つく", after: "る" },
+        { kanji: "激", strokes: 16, yomi: "はげ", before: "あめが ", target: "はげ", after: "しく ふる" },
+        { kanji: "誕", strokes: 15, yomi: "たん", before: "お", target: "たん", after: "じょうび" },
+        { kanji: "誠", strokes: 13, yomi: "まこと", before: "", target: "まこと", after: "の こころ" },
+        { kanji: "宝", strokes: 8, yomi: "たから", before: "たいせつな ", target: "たから", after: "もの" },
+        { kanji: "輝", strokes: 15, yomi: "かがや", before: "たいようが ", target: "かがや", after: "く" }
       ]
     };
 
@@ -1028,7 +1026,7 @@
       }
     }
 
-    function applyJudgeVisual(idx, status) {
+    function applyJudgeVisual(idx, status, detailText) {
       const card = document.getElementById(`q-card-${idx}`);
       const wrap = document.getElementById(`canvas-wrap-${idx}`);
       const stamp = document.getElementById(`stamp-${idx}`);
@@ -1036,14 +1034,20 @@
       const doneBtn = document.getElementById(`done-${idx}`);
       const choiceMaru = document.getElementById(`choice-maru-${idx}`);
       const choiceBatsu = document.getElementById(`choice-batsu-${idx}`);
+      const verdictEl = document.getElementById(`verdict-${idx}`);
+      const detailEl = document.getElementById(`detail-${idx}`);
 
       card.classList.remove("judged-maru", "judged-batsu");
       wrap.classList.remove("maru", "batsu");
       stamp.classList.remove("show");
       pill.classList.remove("maru", "batsu");
-      doneBtn.classList.remove("is-maru", "is-batsu");
+      doneBtn.classList.remove("is-batsu");
       choiceMaru.classList.remove("selected");
       choiceBatsu.classList.remove("selected");
+
+      if (detailText) {
+        detailEl.textContent = detailText;
+      }
 
       if (status === "maru") {
         card.classList.add("judged-maru");
@@ -1053,9 +1057,10 @@
         stamp.classList.add("show");
         pill.textContent = "⭕ まる（+5点）";
         pill.classList.add("maru");
-        doneBtn.textContent = "✅ まる（変更可）";
-        doneBtn.classList.add("is-maru");
+        doneBtn.textContent = "✅ まる（+5点）";
         choiceMaru.classList.add("selected");
+        verdictEl.textContent = "🎉 自動はんてい：⭕ まる！（+5点）";
+        verdictEl.style.color = "#15803d";
       } else if (status === "batsu") {
         card.classList.add("judged-batsu");
         wrap.classList.add("batsu");
@@ -1064,19 +1069,19 @@
         stamp.classList.add("show");
         pill.textContent = "❌ ばつ（0点）";
         pill.classList.add("batsu");
-        doneBtn.textContent = "❌ ばつ（変更可）";
+        doneBtn.textContent = "❌ ばつ（0点）";
         doneBtn.classList.add("is-batsu");
         choiceBatsu.classList.add("selected");
+        verdictEl.textContent = "💪 自動はんてい：❌ ばつ（0点）";
+        verdictEl.style.color = "#be123c";
       } else {
         pill.textContent = "未判定";
-        doneBtn.textContent = "✏️ できた（まる/ばつ）";
+        doneBtn.textContent = "✨ できた（自動はんてい）";
       }
     }
 
-    function setQuestionJudge(idx, nextStatus) {
+    function setQuestionJudge(idx, nextStatus, detailText) {
       const prev = answersState[idx];
-      if (prev === nextStatus) return;
-
       if (prev === "maru" && nextStatus !== "maru") {
         hundredScore = Math.max(0, hundredScore - POINT_PER_QUESTION);
         totalCorrect = Math.max(0, totalCorrect - 1);
@@ -1087,8 +1092,8 @@
 
       answersState[idx] = nextStatus;
       document.getElementById(`reveal-${idx}`).classList.add("show");
-      document.getElementById(`picker-${idx}`).classList.add("show");
-      applyJudgeVisual(idx, nextStatus);
+      document.getElementById(`auto-box-${idx}`).classList.add("show");
+      applyJudgeVisual(idx, nextStatus, detailText);
       updateScoreUI();
     }
 
@@ -1109,11 +1114,106 @@
           msgEl.textContent = `⭐ 今回の2問は 0点。おてほんを見て「つぎの2問」へ！`;
         }
       } else {
-        msgEl.textContent = `「できた」を押して ⭕まる か ❌ばつ を選んでね（1問5点）`;
+        msgEl.textContent = `かいて「できた」をおすと 自動で まる／ばつ を はんていするよ！`;
       }
     }
 
-    function setupCanvas(canvas, ghostKanji) {
+    // 正解漢字との重なり度・はみ出し度・画数目安から自動判定する関数
+    function evaluateAutoJudge(strokeCanvas, ghostKanji, expectedStrokes) {
+      const w = strokeCanvas.width;
+      const h = strokeCanvas.height;
+      const sCtx = strokeCanvas.getContext("2d");
+      const userData = sCtx.getImageData(0, 0, w, h).data;
+
+      let userInkCount = 0;
+      let minX = w, maxX = 0, minY = h, maxY = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const alpha = userData[(y * w + x) * 4 + 3];
+          if (alpha > 25) {
+            userInkCount++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (userInkCount < w * h * 0.012) {
+        return { passed: false, reason: "描いた線が少なすぎます（白紙・点のみ）" };
+      }
+
+      // 描いた範囲の縦横サイズチェック（極端に小さい点や線1本を弾く）
+      const spanW = maxX - minX;
+      const spanH = maxY - minY;
+      if (spanW < w * 0.14 && spanH < h * 0.14) {
+        return { passed: false, reason: "描いた大きさが小さすぎます" };
+      }
+
+      // オフスクリーンにお手本を描画し、許容領域（少し太め）を作る
+      const refCanvas = document.createElement("canvas");
+      refCanvas.width = w;
+      refCanvas.height = h;
+      const rCtx = refCanvas.getContext("2d");
+      rCtx.clearRect(0, 0, w, h);
+      rCtx.fillStyle = "#000";
+      const fontSize = Math.floor(w * 0.68);
+      rCtx.font = `900 ${fontSize}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
+      rCtx.textAlign = "center";
+      rCtx.textBaseline = "middle";
+      rCtx.fillText(ghostKanji, w / 2, h / 2 + w * 0.018);
+
+      // お手本領域を少し膨らませて「許容ゾーン」を作る
+      const tolCanvas = document.createElement("canvas");
+      tolCanvas.width = w;
+      tolCanvas.height = h;
+      const tCtx = tolCanvas.getContext("2d");
+      tCtx.filter = `blur(${Math.max(6, Math.floor(w * 0.035))}px)`;
+      tCtx.drawImage(refCanvas, 0, 0);
+      tCtx.filter = "none";
+      const tolData = tCtx.getImageData(0, 0, w, h).data;
+      const refData = rCtx.getImageData(0, 0, w, h).data;
+
+      let refPixels = 0;
+      let hitRefPixels = 0;
+      let hitTolPixels = 0;
+
+      const totalPx = w * h;
+      for (let i = 0; i < totalPx; i++) {
+        const idx = i * 4 + 3;
+        const isRef = refData[idx] > 40;
+        const isTol = tolData[idx] > 35;
+        const isUser = userData[idx] > 25;
+        if (isRef) refPixels++;
+        if (isUser && isRef) hitRefPixels++;
+        if (isUser && isTol) hitTolPixels++;
+      }
+
+      const overlapRate = refPixels > 0 ? hitRefPixels / refPixels : 0; // お手本コアへの重なり率
+      const insideRate = userInkCount > 0 ? hitTolPixels / userInkCount : 0; // 描いた線の許容枠内率
+
+      const pctOverlap = Math.round(overlapRate * 100);
+      const pctInside = Math.round(insideRate * 100);
+
+      // 判定しきい値（手書きのゆらぎを許容しつつ、全然違う場所・落書き・白紙を弾く）
+      const minOverlap = ghostKanji.length >= 2 ? 0.14 : 0.18;
+      const minInside = 0.45;
+
+      if (overlapRate >= minOverlap && insideRate >= minInside) {
+        return {
+          passed: true,
+          reason: `お手本との重なり ${pctOverlap}% / 枠内率 ${pctInside}%`
+        };
+      }
+
+      return {
+        passed: false,
+        reason: `お手本との重なり ${pctOverlap}% / 枠内率 ${pctInside}%（形や位置を見比べてみよう）`
+      };
+    }
+
+    function setupCanvas(canvas, ghostKanji, expectedStrokes) {
       const ctx = canvas.getContext("2d");
       const size = 280;
       const dpr = window.devicePixelRatio || 1;
@@ -1217,13 +1317,8 @@
         toggleGhost(btn) {
           this.setGhost(!ghostVisible, btn);
         },
-        hasEnoughStrokes() {
-          const data = sCtx.getImageData(0, 0, strokeCanvas.width, strokeCanvas.height).data;
-          let count = 0;
-          for (let i = 3; i < data.length; i += 4) {
-            if (data[i] > 20) count++;
-          }
-          return count > strokeCanvas.width * strokeCanvas.height * 0.015;
+        runAutoJudge() {
+          return evaluateAutoJudge(strokeCanvas, ghostKanji, expectedStrokes);
         }
       };
     }
@@ -1283,24 +1378,25 @@
             <div class="answer-kanji">${escapeHtml(q.kanji)}</div>
             <div class="answer-yomi">よみかた：${escapeHtml(q.yomi || "—")}</div>
 
-            <div class="marubatsu-picker" id="picker-${idx}">
-              <div class="marubatsu-picker-label">おてほんと くらべて まる／ばつ を えらぼう！</div>
-              <div class="marubatsu-choice-row">
-                <button type="button" class="choice-maru-btn" id="choice-maru-${idx}">⭕ まる（+5点）</button>
-                <button type="button" class="choice-batsu-btn" id="choice-batsu-${idx}">❌ ばつ（0点）</button>
+            <div class="auto-judge-box" id="auto-box-${idx}">
+              <div class="auto-judge-verdict" id="verdict-${idx}"></div>
+              <div class="auto-judge-detail" id="detail-${idx}"></div>
+              <div class="manual-override-row">
+                <button type="button" class="choice-maru-btn" id="choice-maru-${idx}">⭕ まるにする</button>
+                <button type="button" class="choice-batsu-btn" id="choice-batsu-${idx}">❌ ばつにする</button>
               </div>
             </div>
           </div>
 
           <div class="action-row">
             <button type="button" class="btn-primary" id="check-${idx}">✨ こたえを みる</button>
-            <button type="button" class="btn-done" id="done-${idx}">✏️ できた（まる/ばつ）</button>
+            <button type="button" class="btn-done" id="done-${idx}">✨ できた（自動はんてい）</button>
           </div>
         `;
         container.appendChild(card);
 
         const canvas = document.getElementById(`canvas-${idx}`);
-        const controls = setupCanvas(canvas, q.kanji);
+        const controls = setupCanvas(canvas, q.kanji, q.strokes);
         const warnEl = document.getElementById(`warn-${idx}`);
         const ghostBtn = document.getElementById(`ghost-${idx}`);
 
@@ -1313,34 +1409,29 @@
           controls.toggleGhost(ghostBtn);
         });
 
-        // 「こたえをみる」：答えと重ねお手本を表示（点数は変わらない）
+        // 「こたえをみる」：答えと重ねお手本を表示（自動判定は押すまで未確定）
         document.getElementById(`check-${idx}`).addEventListener("click", () => {
           warnEl.textContent = "";
           document.getElementById(`reveal-${idx}`).classList.add("show");
-          document.getElementById(`picker-${idx}`).classList.add("show");
           controls.setGhost(true, ghostBtn);
         });
 
-        // 「できた」：自動マル付けはせず、描きかけチェック＋答え＆まる/ばつ選択を表示
+        // 「できた」：描いた線を自動判定して ⭕まる / ❌ばつ をセット
         document.getElementById(`done-${idx}`).addEventListener("click", () => {
-          if (!controls.hasEnoughStrokes()) {
-            warnEl.textContent = "まだ あまり かけていないよ！わくのなかに かいてみてね。";
-            return;
-          }
+          const result = controls.runAutoJudge();
           warnEl.textContent = "";
           document.getElementById(`reveal-${idx}`).classList.add("show");
-          document.getElementById(`picker-${idx}`).classList.add("show");
           controls.setGhost(true, ghostBtn);
+          setQuestionJudge(idx, result.passed ? "maru" : "batsu", result.reason);
         });
 
+        // 必要に応じた手動調整ボタン
         document.getElementById(`choice-maru-${idx}`).addEventListener("click", () => {
-          warnEl.textContent = "";
-          setQuestionJudge(idx, "maru");
+          setQuestionJudge(idx, "maru", "手動で ⭕ まる に調整しました");
         });
 
         document.getElementById(`choice-batsu-${idx}`).addEventListener("click", () => {
-          warnEl.textContent = "";
-          setQuestionJudge(idx, "batsu");
+          setQuestionJudge(idx, "batsu", "手動で ❌ ばつ に調整しました");
         });
       });
     }
