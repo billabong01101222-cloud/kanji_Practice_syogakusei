@@ -16,10 +16,12 @@
       --blue-dark: #197496;
       --yellow: #ffb703;
       --green: #2ec4b6;
-      --green-dark: #1d9e92;
+      --green-dark: #16a34a;
       --purple: #8338ec;
       --border: #dbeafe;
       --shadow: 0 8px 24px rgba(37, 150, 190, 0.14);
+      --header-h: 64px;
+      --footer-h: 96px;
     }
 
     * {
@@ -29,11 +31,63 @@
 
     body {
       margin: 0;
-      padding: 14px 12px 48px;
+      padding: calc(var(--header-h) + 12px) 14px calc(var(--footer-h) + 24px);
       font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", Meiryo, sans-serif;
       background: linear-gradient(180deg, #dff3ff 0%, #fff9eb 60%, #ffeef5 100%);
       color: var(--ink);
       min-height: 100vh;
+    }
+
+    /* 固定ヘッダー */
+    .fixed-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 200;
+      background: linear-gradient(135deg, #ff758f 0%, #ff8fab 45%, #4cc9f0 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(37, 150, 190, 0.25);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+    }
+
+    .fixed-header-inner {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(16px, 4.4vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .parent-open-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: rgba(15, 23, 42, 0.28);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .container {
@@ -41,51 +95,16 @@
       margin: 0 auto;
     }
 
-    /* ヘッダー */
-    .header {
-      position: relative;
-      background: linear-gradient(135deg, #ff758f 0%, #ff8fab 45%, #4cc9f0 100%);
-      color: #fff;
-      border-radius: 24px;
-      padding: 18px 18px 16px;
-      box-shadow: var(--shadow);
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: clamp(20px, 5vw, 28px);
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-    }
-
-    .header p {
-      margin: 6px 0 0;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0.96;
-    }
-
-    .parent-open-btn {
-      margin-top: 10px;
-      display: inline-flex;
+    /* 上下スワイプ用スペース */
+    .swipe-spacer {
+      height: 16px;
+      display: flex;
       align-items: center;
-      gap: 6px;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      background: rgba(15, 23, 42, 0.25);
-      color: #fff;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
-    }
-
-    .parent-open-btn:hover {
-      background: rgba(15, 23, 42, 0.4);
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      user-select: none;
     }
 
     /* カード共通 */
@@ -95,7 +114,18 @@
       border-radius: 22px;
       padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card.judged-maru {
+      border-color: #22c55e;
+      background: #f6fef9;
+    }
+
+    .card.judged-batsu {
+      border-color: #fb7185;
+      background: #fff8f9;
     }
 
     .section-title {
@@ -128,54 +158,12 @@
       transition: transform 0.12s ease, all 0.12s ease;
     }
 
-    .grade-btn:hover {
-      transform: translateY(-2px);
-    }
-
     .grade-btn.active {
       background: linear-gradient(135deg, var(--pink), var(--yellow));
       border-color: var(--pink-dark);
       color: #fff;
-      transform: scale(1.04);
+      transform: scale(1.03);
       box-shadow: 0 6px 14px rgba(255, 92, 138, 0.28);
-    }
-
-    /* スコアバー */
-    .score-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .score-box {
-      background: #fff;
-      border: 2.5px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 10px 8px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-    }
-
-    .score-box .label {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .score-box .val {
-      font-size: 20px;
-      font-weight: 900;
-      margin-top: 2px;
-      color: var(--pink-dark);
-    }
-
-    .score-box.blue .val {
-      color: var(--blue-dark);
-    }
-
-    .score-box.green .val {
-      color: var(--green-dark);
     }
 
     /* 問題エリア */
@@ -193,32 +181,44 @@
       color: #854d0e;
       border: 2px solid #facc15;
       border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 13px;
+      padding: 4px 12px;
+      font-size: 12.5px;
       font-weight: 900;
     }
 
-    .q-point-badge {
-      background: #dcfce7;
-      color: #166534;
-      border: 2px solid #4ade80;
+    .q-status-pill {
       border-radius: 999px;
       padding: 4px 12px;
       font-size: 12px;
       font-weight: 900;
+      background: #f1f5f9;
+      color: #475569;
+      border: 2px solid #cbd5e1;
+    }
+
+    .q-status-pill.maru {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #22c55e;
+    }
+
+    .q-status-pill.batsu {
+      background: #ffe4e6;
+      color: #be123c;
+      border-color: #fb7185;
     }
 
     .prompt-box {
       background: linear-gradient(135deg, #f0f9ff 0%, #fdf4ff 100%);
       border: 2.5px dashed #7dd3fc;
       border-radius: 18px;
-      padding: 14px;
+      padding: 12px;
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .prompt-phrase {
-      font-size: clamp(22px, 6vw, 32px);
+      font-size: clamp(22px, 6vw, 30px);
       font-weight: 900;
       letter-spacing: 0.06em;
       line-height: 1.5;
@@ -236,24 +236,59 @@
     }
 
     .prompt-hint {
-      margin-top: 6px;
-      font-size: 12px;
+      margin-top: 4px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--muted);
     }
 
-    /* 手書きキャンバス */
+    /* 左寄せ手書きキャンバス＋右余白（スワイプしやすく） */
+    .canvas-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 12px;
+      margin: 6px 0 10px;
+    }
+
     .canvas-wrap {
       position: relative;
-      width: 100%;
-      max-width: 340px;
+      width: min(260px, 68vw);
       aspect-ratio: 1 / 1;
-      margin: 0 auto 12px;
-      border-radius: 22px;
+      flex-shrink: 0;
+      border-radius: 20px;
       overflow: hidden;
       border: 4px solid var(--blue);
       background: #ffffff;
-      box-shadow: inset 0 0 0 2px #bae6fd, 0 8px 20px rgba(37, 150, 190, 0.16);
+      box-shadow: inset 0 0 0 2px #bae6fd, 0 8px 18px rgba(37, 150, 190, 0.16);
+    }
+
+    .canvas-wrap.maru {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+    }
+
+    .canvas-wrap.batsu {
+      border-color: #e11d48;
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.22);
+    }
+
+    .judge-stamp {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      pointer-events: none;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      display: none;
+    }
+
+    .judge-stamp.show {
+      display: block;
     }
 
     canvas {
@@ -264,12 +299,30 @@
       cursor: crosshair;
     }
 
+    .side-swipe-guide {
+      flex: 1;
+      min-height: 160px;
+      border-radius: 16px;
+      border: 1.5px dashed #cbd5e1;
+      background: rgba(248, 250, 252, 0.75);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
     .canvas-tools {
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .tool-btn {
@@ -277,8 +330,8 @@
       background: #f8fafc;
       color: var(--ink);
       border-radius: 14px;
-      padding: 8px 14px;
-      font-size: 13px;
+      padding: 7px 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -289,45 +342,103 @@
       color: #4c1d95;
     }
 
-    /* 答え合わせ＆自己採点エリア */
+    /* 答え合わせ＆まる・ばつ選択バー */
     .answer-reveal {
       background: #fffbeb;
       border: 2.5px solid #fcd34d;
       border-radius: 18px;
-      padding: 14px;
+      padding: 12px;
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: none;
     }
 
     .answer-reveal.show {
       display: block;
-      animation: popIn 0.22s ease;
+      animation: popIn 0.2s ease;
     }
 
     @keyframes popIn {
-      from { transform: scale(0.95); opacity: 0; }
+      from { transform: scale(0.96); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
     .answer-kanji {
-      font-size: 46px;
+      font-size: 42px;
       font-weight: 900;
       color: var(--pink-dark);
       line-height: 1.2;
     }
 
     .answer-yomi {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #92400e;
-      margin-top: 4px;
+      margin-top: 2px;
+    }
+
+    .marubatsu-picker {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #fbbf24;
+      display: none;
+    }
+
+    .marubatsu-picker.show {
+      display: block;
+    }
+
+    .marubatsu-picker-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: #78350f;
+      margin-bottom: 8px;
+    }
+
+    .marubatsu-choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .choice-maru-btn {
+      border: 2.5px solid #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .choice-maru-btn.selected {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+
+    .choice-batsu-btn {
+      border: 2.5px solid #e11d48;
+      background: #ffe4e6;
+      color: #881337;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .choice-batsu-btn.selected {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
     }
 
     .action-row {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .btn-primary {
@@ -335,87 +446,114 @@
       background: linear-gradient(135deg, var(--blue), #3b82f6);
       color: #fff;
       border-radius: 16px;
-      padding: 13px 12px;
-      font-size: 15px;
+      padding: 12px 10px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(37, 150, 190, 0.28);
+      box-shadow: 0 5px 14px rgba(37, 150, 190, 0.25);
     }
 
-    .btn-maru {
+    .btn-done {
       border: none;
       background: linear-gradient(135deg, var(--green), #22c55e);
       color: #fff;
       border-radius: 16px;
-      padding: 13px 12px;
-      font-size: 15px;
+      padding: 12px 10px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 5px 14px rgba(34, 197, 94, 0.28);
     }
 
-    .btn-batsu {
-      border: none;
-      background: linear-gradient(135deg, #fb7185, var(--pink));
-      color: #fff;
-      border-radius: 16px;
-      padding: 13px 12px;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 5px 14px rgba(255, 92, 138, 0.28);
+    .btn-done.is-maru {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      outline: 3px solid #86efac;
     }
 
-    .btn-next {
+    .btn-done.is-batsu {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      outline: 3px solid #fda4af;
+    }
+
+    /* 固定フッター（今の結果・点数＆次の2問ボタン） */
+    .fixed-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: var(--footer-h);
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 3px solid #bae6fd;
+      box-shadow: 0 -6px 20px rgba(2, 132, 199, 0.16);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+    }
+
+    .fixed-footer-inner {
       width: 100%;
-      margin-top: 10px;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-scores {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .f-score-item {
+      line-height: 1.2;
+    }
+
+    .f-score-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .f-score-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--pink-dark);
+    }
+
+    .f-score-item.blue .f-score-val {
+      color: var(--blue-dark);
+    }
+
+    .f-score-item.green .f-score-val {
+      color: var(--green-dark);
+    }
+
+    .footer-next-btn {
+      flex-shrink: 0;
       border: none;
       background: linear-gradient(135deg, var(--purple), #ec4899);
       color: #fff;
-      border-radius: 18px;
-      padding: 15px;
-      font-size: 16px;
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 13px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(131, 56, 236, 0.3);
+      box-shadow: 0 5px 14px rgba(131, 56, 236, 0.28);
     }
 
-    /* 2問完了サマリー */
-    .summary-box {
-      display: none;
-      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
-      border: 3px solid var(--green);
-      border-radius: 22px;
-      padding: 18px;
-      text-align: center;
-      margin-top: 14px;
-    }
-
-    .summary-box.show {
-      display: block;
-      animation: popIn 0.25s ease;
-    }
-
-    .stars {
-      font-size: 30px;
-      margin-bottom: 6px;
-    }
-
-    .summary-score {
-      font-size: 24px;
+    .footer-msg-banner {
+      margin-top: 4px;
+      font-size: 11px;
       font-weight: 900;
-      color: var(--blue-dark);
-      margin: 6px 0;
+      color: #0f766e;
     }
 
-    .summary-msg {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--ink);
-      margin-bottom: 14px;
-    }
-
-    /* おうちの人向け：漢字追加モーダル */
+    /* おうちの人向けモーダル */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -452,9 +590,8 @@
 
     .modal-header h2 {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
-      color: var(--ink);
     }
 
     .close-btn {
@@ -579,18 +716,36 @@
       .form-grid {
         grid-template-columns: 1fr;
       }
+      .fixed-footer-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .footer-scores {
+        justify-content: space-between;
+      }
+      .footer-next-btn {
+        width: 100%;
+      }
+      :root {
+        --footer-h: 112px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <h1>✏️ わくわく！かんじテスト</h1>
-      <p>ゆびで ぴたっと かいて、ランダム 2もん チャレンジ！</p>
+  <!-- 固定ヘッダー -->
+  <header class="fixed-header">
+    <div class="fixed-header-inner">
+      <h1 class="header-title">✏️ わくわく！かんじテスト</h1>
       <button type="button" class="parent-open-btn" id="open-parent-modal">
-        👨‍👩‍👧 おうちの人（かんじを追加・せってい）
+        👨‍👩‍👧 おうちの人
       </button>
-    </header>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="swipe-spacer">↕ ここをスワイプして画面を動かせます ↕</div>
 
     <!-- 学年えらび -->
     <section class="card">
@@ -601,33 +756,41 @@
       <div class="grade-grid" id="grade-buttons"></div>
     </section>
 
-    <!-- 点数表示（1問5点・100点満点） -->
-    <section class="score-bar">
-      <div class="score-box">
-        <div class="label">いまの 2もん（1もん5てん）</div>
-        <div class="val" id="round-score">0 / 10てん</div>
-      </div>
-      <div class="score-box blue">
-        <div class="label">100てんまんてん カウント</div>
-        <div class="val" id="hundred-score">0 / 100てん</div>
-      </div>
-      <div class="score-box green">
-        <div class="label">せいかいした かず</div>
-        <div class="val" id="correct-count">0 もん</div>
-      </div>
-    </section>
+    <div class="swipe-spacer">↕ 上下スワイプ余白 ↕</div>
 
     <!-- 2問のテストエリア -->
     <div id="questions-container"></div>
 
-    <!-- 2問おわったときの応援カード -->
-    <section class="summary-box" id="summary-box">
-      <div class="stars" id="summary-stars">⭐⭐⭐</div>
-      <div class="summary-score" id="summary-score"></div>
-      <div class="summary-msg" id="summary-msg"></div>
-      <button class="btn-next" type="button" id="btn-new-2q">🎲 つぎの ランダム 2もんに ちょうせん！</button>
-    </section>
+    <div class="swipe-spacer">↕ さいごまでスワイプできます ↕</div>
   </div>
+
+  <!-- 固定フッター（今の結果・点数＆次の2問） -->
+  <footer class="fixed-footer">
+    <div class="fixed-footer-inner">
+      <div>
+        <div class="footer-scores">
+          <div class="f-score-item">
+            <div class="f-score-label">いまの2問(1問5点)</div>
+            <div class="f-score-val" id="round-score">0 / 10点</div>
+          </div>
+          <div class="f-score-item blue">
+            <div class="f-score-label">100点満点</div>
+            <div class="f-score-val" id="hundred-score">0 / 100点</div>
+          </div>
+          <div class="f-score-item green">
+            <div class="f-score-label">せいかい</div>
+            <div class="f-score-val" id="correct-count">0 問</div>
+          </div>
+        </div>
+        <div class="footer-msg-banner" id="footer-status-msg">
+          「できた！」をおして ⭕まる か ❌ばつ を えらぼう！
+        </div>
+      </div>
+      <button type="button" class="footer-next-btn" id="btn-new-2q">
+        🎲 つぎの2問
+      </button>
+    </div>
+  </footer>
 
   <!-- おうちの人向け：漢字追加・管理モーダル -->
   <div class="modal-backdrop" id="parent-modal" aria-hidden="true">
@@ -637,7 +800,7 @@
         <button type="button" class="close-btn" id="close-parent-modal">✕ とじる</button>
       </div>
       <p style="font-size:12px; color:#475569; margin:0 0 12px; line-height:1.6;">
-        ここで追加した漢字は、このブラウザに自動保存され、選んだ学年のランダム2問に出題されます。<br />
+        ここで追加した漢字はブラウザに自動保存され、選んだ学年のランダム2問に出題されます。<br />
         例：「青」／「あおい」／前「」・漢字にするひらがな「あおい」・後「 そら」
       </p>
 
@@ -707,7 +870,6 @@
   <script>
     const STORAGE_KEY = "wakuwaku_kanji_custom_v1";
 
-    // 基本の漢字データ（1年生は指定漢字 一〜十、青、手、天、男、女、山、木、大、小、空、子、先 と「あおい」「てをとる」などを収録）
     const DEFAULT_KANJI_BANK = {
       1: [
         { kanji: "一", yomi: "いち / ひとつ", before: "1ばんめの ", target: "ひとつ", after: "め" },
@@ -789,7 +951,6 @@
       ]
     };
 
-    // 親が追加した漢字: { id, grade, kanji, yomi, before, target, after }
     let customKanjiList = [];
 
     function loadCustomKanji() {
@@ -797,9 +958,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            customKanjiList = parsed;
-          }
+          if (Array.isArray(parsed)) customKanjiList = parsed;
         }
       } catch (e) {
         customKanjiList = [];
@@ -821,7 +980,7 @@
 
     let currentGrade = 1;
     let currentQuestions = [];
-    let answersState = [null, null];
+    let answersState = [null, null]; // null | "maru" | "batsu"
     let hundredScore = 0;
     let totalCorrect = 0;
 
@@ -837,8 +996,8 @@
     function updatePoolCountBadge() {
       const total = getBankForGrade(currentGrade).length;
       const customCnt = customKanjiList.filter((x) => Number(x.grade) === Number(currentGrade)).length;
-      const badge = document.getElementById("pool-count-badge");
-      badge.textContent = customCnt > 0 ? `もんだい ${total}こ（ついか +${customCnt}）` : `もんだい ${total}こ`;
+      document.getElementById("pool-count-badge").textContent =
+        customCnt > 0 ? `もんだい ${total}こ（ついか +${customCnt}）` : `もんだい ${total}こ`;
     }
 
     function renderGradeButtons() {
@@ -859,39 +1018,94 @@
       }
     }
 
+    function applyJudgeVisual(idx, status) {
+      const card = document.getElementById(`q-card-${idx}`);
+      const wrap = document.getElementById(`canvas-wrap-${idx}`);
+      const stamp = document.getElementById(`stamp-${idx}`);
+      const pill = document.getElementById(`status-pill-${idx}`);
+      const doneBtn = document.getElementById(`done-${idx}`);
+      const choiceMaru = document.getElementById(`choice-maru-${idx}`);
+      const choiceBatsu = document.getElementById(`choice-batsu-${idx}`);
+
+      card.classList.remove("judged-maru", "judged-batsu");
+      wrap.classList.remove("maru", "batsu");
+      stamp.classList.remove("show");
+      pill.classList.remove("maru", "batsu");
+      doneBtn.classList.remove("is-maru", "is-batsu");
+      choiceMaru.classList.remove("selected");
+      choiceBatsu.classList.remove("selected");
+
+      if (status === "maru") {
+        card.classList.add("judged-maru");
+        wrap.classList.add("maru");
+        stamp.textContent = "⭕ まる！";
+        stamp.style.color = "#15803d";
+        stamp.classList.add("show");
+        pill.textContent = "⭕ まる（+5点）";
+        pill.classList.add("maru");
+        doneBtn.textContent = "✅ できた：⭕ まる";
+        doneBtn.classList.add("is-maru");
+        choiceMaru.classList.add("selected");
+      } else if (status === "batsu") {
+        card.classList.add("judged-batsu");
+        wrap.classList.add("batsu");
+        stamp.textContent = "❌ ばつ";
+        stamp.style.color = "#be123c";
+        stamp.classList.add("show");
+        pill.textContent = "❌ ばつ（0点）";
+        pill.classList.add("batsu");
+        doneBtn.textContent = "⭕/❌ できた（ばつ）";
+        doneBtn.classList.add("is-batsu");
+        choiceBatsu.classList.add("selected");
+      } else {
+        pill.textContent = "未判定";
+        doneBtn.textContent = "⭕ できた（まる/ばつ）";
+      }
+    }
+
+    function setQuestionJudge(idx, nextStatus) {
+      const prev = answersState[idx];
+      if (prev === nextStatus) return;
+
+      if (prev === "maru" && nextStatus !== "maru") {
+        hundredScore = Math.max(0, hundredScore - POINT_PER_QUESTION);
+        totalCorrect = Math.max(0, totalCorrect - 1);
+      } else if (prev !== "maru" && nextStatus === "maru") {
+        hundredScore = Math.min(MAX_HUNDRED_SCORE, hundredScore + POINT_PER_QUESTION);
+        totalCorrect += 1;
+      }
+
+      answersState[idx] = nextStatus;
+      document.getElementById(`reveal-${idx}`).classList.add("show");
+      document.getElementById(`picker-${idx}`).classList.add("show");
+      applyJudgeVisual(idx, nextStatus);
+      updateScoreUI();
+    }
+
     function updateScoreUI() {
       const roundPts = answersState.reduce((sum, st) => sum + (st === "maru" ? POINT_PER_QUESTION : 0), 0);
-      document.getElementById("round-score").textContent = `${roundPts} / 10てん`;
-      document.getElementById("hundred-score").textContent = `${hundredScore} / ${MAX_HUNDRED_SCORE}てん`;
-      document.getElementById("correct-count").textContent = `${totalCorrect} もん`;
+      document.getElementById("round-score").textContent = `${roundPts} / 10点`;
+      document.getElementById("hundred-score").textContent = `${hundredScore} / ${MAX_HUNDRED_SCORE}点`;
+      document.getElementById("correct-count").textContent = `${totalCorrect} 問`;
 
       const doneBoth = answersState[0] !== null && answersState[1] !== null;
-      const summaryEl = document.getElementById("summary-box");
+      const msgEl = document.getElementById("footer-status-msg");
       if (doneBoth) {
-        summaryEl.classList.add("show");
-        const starsEl = document.getElementById("summary-stars");
-        const scoreEl = document.getElementById("summary-score");
-        const msgEl = document.getElementById("summary-msg");
-
         if (roundPts === 10) {
-          starsEl.textContent = "⭐⭐⭐";
-          msgEl.textContent = "すごい！！2もん ぜんぶ せいかい！そのちょうし！";
+          msgEl.textContent = `⭐⭐⭐ 2問ぜんぶ ⭕まる（10点）！すごい！`;
         } else if (roundPts === 5) {
-          starsEl.textContent = "⭐⭐";
-          msgEl.textContent = "ばっちり！5てん ゲット！つぎも やってみよう！";
+          msgEl.textContent = `⭐⭐ 今回の2問は 5点ゲット！つぎもいこう！`;
         } else {
-          starsEl.textContent = "⭐";
-          msgEl.textContent = "さいごまで かけて えらい！おてほんを みて もういちど！";
+          msgEl.textContent = `⭐ 今回の2問は 0点。おてほんを見て「つぎの2問」へ！`;
         }
-        scoreEl.textContent = `こんかいの けっか：${roundPts}てん（1もん5てん）`;
       } else {
-        summaryEl.classList.remove("show");
+        msgEl.textContent = `「できた」を押して ⭕まる か ❌ばつ を選んでね（1問5点）`;
       }
     }
 
     function setupCanvas(canvas, ghostKanji) {
       const ctx = canvas.getContext("2d");
-      const size = 320;
+      const size = 280;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = size * dpr;
       canvas.height = size * dpr;
@@ -916,11 +1130,11 @@
         ctx.setLineDash([]);
 
         if (ghostVisible) {
-          ctx.fillStyle = "rgba(37, 150, 190, 0.14)";
+          ctx.fillStyle = "rgba(37, 150, 190, 0.15)";
           ctx.font = `900 ${Math.floor(size * 0.68)}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(ghostKanji, size / 2, size / 2 + 6);
+          ctx.fillText(ghostKanji, size / 2, size / 2 + 5);
         }
         ctx.restore();
       }
@@ -932,7 +1146,7 @@
       sCtx.scale(dpr, dpr);
       sCtx.lineCap = "round";
       sCtx.lineJoin = "round";
-      sCtx.lineWidth = 14;
+      sCtx.lineWidth = 13;
       sCtx.strokeStyle = "#0f172a";
 
       function composite() {
@@ -1006,10 +1220,11 @@
       currentQuestions.forEach((q, idx) => {
         const card = document.createElement("section");
         card.className = "card";
+        card.id = `q-card-${idx}`;
         card.innerHTML = `
           <div class="q-badge-row">
-            <span class="q-num-badge">だい ${idx + 1} もん（${currentGrade}ねんせい）</span>
-            <span class="q-point-badge">せいかいで +5てん</span>
+            <span class="q-num-badge">だい ${idx + 1} もん（${currentGrade}ねん・5点）</span>
+            <span class="q-status-pill" id="status-pill-${idx}">未判定</span>
           </div>
           <div class="prompt-box">
             <div class="prompt-phrase">
@@ -1017,24 +1232,41 @@
             </div>
             <div class="prompt-hint">「${escapeHtml(q.target)}」の ぶぶんを かんじに なおして かこう！</div>
           </div>
-          <div class="canvas-wrap">
-            <canvas id="canvas-${idx}"></canvas>
+
+          <div class="canvas-row">
+            <div class="canvas-wrap" id="canvas-wrap-${idx}">
+              <canvas id="canvas-${idx}"></canvas>
+              <div class="judge-stamp" id="stamp-${idx}"></div>
+            </div>
+            <div class="side-swipe-guide">
+              <div>↕</div>
+              <div>スワイプ<br />ゾーン</div>
+              <div style="font-size:10px; margin-top:4px;">指で画面を<br />上下に動かせます</div>
+            </div>
           </div>
+
           <div class="canvas-tools">
             <button type="button" class="tool-btn" id="clear-${idx}">🧹 けす</button>
             <button type="button" class="tool-btn" id="ghost-${idx}">👀 うすいおてほん</button>
           </div>
+
           <div class="answer-reveal" id="reveal-${idx}">
             <div style="font-size:12px; font-weight:800; color:#92400e;">こたえ</div>
             <div class="answer-kanji">${escapeHtml(q.kanji)}</div>
             <div class="answer-yomi">よみかた：${escapeHtml(q.yomi || "—")}</div>
+
+            <div class="marubatsu-picker" id="picker-${idx}">
+              <div class="marubatsu-picker-label">どっちにする？（タップで まる／ばつ）</div>
+              <div class="marubatsu-choice-row">
+                <button type="button" class="choice-maru-btn" id="choice-maru-${idx}">⭕ まる（+5点）</button>
+                <button type="button" class="choice-batsu-btn" id="choice-batsu-${idx}">❌ ばつ（0点）</button>
+              </div>
+            </div>
           </div>
+
           <div class="action-row">
             <button type="button" class="btn-primary" id="check-${idx}">✨ こたえを みる</button>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-              <button type="button" class="btn-maru" id="maru-${idx}">⭕ できた</button>
-              <button type="button" class="btn-batsu" id="batsu-${idx}">❌ もう1かい</button>
-            </div>
+            <button type="button" class="btn-done" id="done-${idx}">⭕ できた（まる/ばつ）</button>
           </div>
         `;
         container.appendChild(card);
@@ -1048,35 +1280,23 @@
 
         document.getElementById(`check-${idx}`).addEventListener("click", () => {
           document.getElementById(`reveal-${idx}`).classList.add("show");
+          document.getElementById(`picker-${idx}`).classList.add("show");
         });
 
-        const maruBtn = document.getElementById(`maru-${idx}`);
-        const batsuBtn = document.getElementById(`batsu-${idx}`);
-
-        maruBtn.addEventListener("click", () => {
-          const prev = answersState[idx];
-          if (prev !== "maru") {
-            hundredScore = Math.min(MAX_HUNDRED_SCORE, hundredScore + POINT_PER_QUESTION);
-            totalCorrect += 1;
-            answersState[idx] = "maru";
-          }
-          maruBtn.style.outline = "4px solid #065f46";
-          batsuBtn.style.outline = "none";
+        document.getElementById(`done-${idx}`).addEventListener("click", () => {
           document.getElementById(`reveal-${idx}`).classList.add("show");
-          updateScoreUI();
+          document.getElementById(`picker-${idx}`).classList.add("show");
+          if (answersState[idx] === null) {
+            setQuestionJudge(idx, "maru");
+          }
         });
 
-        batsuBtn.addEventListener("click", () => {
-          const prev = answersState[idx];
-          if (prev === "maru") {
-            hundredScore = Math.max(0, hundredScore - POINT_PER_QUESTION);
-            totalCorrect = Math.max(0, totalCorrect - 1);
-          }
-          answersState[idx] = "batsu";
-          batsuBtn.style.outline = "4px solid #881337";
-          maruBtn.style.outline = "none";
-          document.getElementById(`reveal-${idx}`).classList.add("show");
-          updateScoreUI();
+        document.getElementById(`choice-maru-${idx}`).addEventListener("click", () => {
+          setQuestionJudge(idx, "maru");
+        });
+
+        document.getElementById(`choice-batsu-${idx}`).addEventListener("click", () => {
+          setQuestionJudge(idx, "batsu");
         });
       });
     }
