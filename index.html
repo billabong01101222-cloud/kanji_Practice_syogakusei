@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>わくわく！かんじテスト 1ねん〜6ねん</title>
+  <style>
+    :root {
+      --bg: #eef8ff;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --pink: #ff5c8a;
+      --pink-dark: #e03e6d;
+      --blue: #2596be;
+      --blue-dark: #197496;
+      --yellow: #ffb703;
+      --green: #2ec4b6;
+      --green-dark: #1d9e92;
+      --purple: #8338ec;
+      --border: #dbeafe;
+      --shadow: 0 8px 24px rgba(37, 150, 190, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 12px 48px;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", Meiryo, sans-serif;
+      background: linear-gradient(180deg, #dff3ff 0%, #fff9eb 60%, #ffeef5 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* ヘッダー */
+    .header {
+      position: relative;
+      background: linear-gradient(135deg, #ff758f 0%, #ff8fab 45%, #4cc9f0 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.96;
+    }
+
+    .parent-open-btn {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(15, 23, 42, 0.25);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .parent-open-btn:hover {
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* 学年ボタン */
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .grade-btn {
+      border: 2.5px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      border-radius: 16px;
+      padding: 10px 4px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, all 0.12s ease;
+    }
+
+    .grade-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .grade-btn.active {
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      border-color: var(--pink-dark);
+      color: #fff;
+      transform: scale(1.04);
+      box-shadow: 0 6px 14px rgba(255, 92, 138, 0.28);
+    }
+
+    /* スコアバー */
+    .score-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .score-box {
+      background: #fff;
+      border: 2.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .score-box .label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .score-box .val {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: var(--pink-dark);
+    }
+
+    .score-box.blue .val {
+      color: var(--blue-dark);
+    }
+
+    .score-box.green .val {
+      color: var(--green-dark);
+    }
+
+    /* 問題エリア */
+    .q-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-num-badge {
+      background: #fef08a;
+      color: #854d0e;
+      border: 2px solid #facc15;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .q-point-badge {
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #4ade80;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .prompt-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #fdf4ff 100%);
+      border: 2.5px dashed #7dd3fc;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .prompt-phrase {
+      font-size: clamp(22px, 6vw, 32px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .target-hiragana {
+      display: inline-block;
+      background: #ffe5ec;
+      color: var(--pink-dark);
+      border: 2px solid var(--pink);
+      border-radius: 12px;
+      padding: 0 10px;
+      margin: 0 2px;
+    }
+
+    .prompt-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* 手書きキャンバス */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 4px solid var(--blue);
+      background: #ffffff;
+      box-shadow: inset 0 0 0 2px #bae6fd, 0 8px 20px rgba(37, 150, 190, 0.16);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .canvas-tools {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tool-btn {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tool-btn.active {
+      background: #e0e7ff;
+      border-color: var(--purple);
+      color: #4c1d95;
+    }
+
+    /* 答え合わせ＆自己採点エリア */
+    .answer-reveal {
+      background: #fffbeb;
+      border: 2.5px solid #fcd34d;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .answer-reveal.show {
+      display: block;
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .answer-kanji {
+      font-size: 46px;
+      font-weight: 900;
+      color: var(--pink-dark);
+      line-height: 1.2;
+    }
+
+    .answer-yomi {
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400e;
+      margin-top: 4px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--blue), #3b82f6);
+      color: #fff;
+      border-radius: 16px;
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(37, 150, 190, 0.28);
+    }
+
+    .btn-maru {
+      border: none;
+      background: linear-gradient(135deg, var(--green), #22c55e);
+      color: #fff;
+      border-radius: 16px;
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(34, 197, 94, 0.28);
+    }
+
+    .btn-batsu {
+      border: none;
+      background: linear-gradient(135deg, #fb7185, var(--pink));
+      color: #fff;
+      border-radius: 16px;
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(255, 92, 138, 0.28);
+    }
+
+    .btn-next {
+      width: 100%;
+      margin-top: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--purple), #ec4899);
+      color: #fff;
+      border-radius: 18px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(131, 56, 236, 0.3);
+    }
+
+    /* 2問完了サマリー */
+    .summary-box {
+      display: none;
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 3px solid var(--green);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .summary-box.show {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .stars {
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    .summary-score {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      margin: 6px 0;
+    }
+
+    .summary-msg {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    /* おうちの人向け：漢字追加モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      border: 3px solid #bfdbfe;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .close-btn {
+      border: none;
+      background: #f1f5f9;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .form-field input,
+    .form-field select,
+    .modal-card textarea {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .phrase-preview {
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .btn-add-kanji {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .custom-list {
+      border-top: 2px solid #e2e8f0;
+      padding-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .custom-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .btn-del-small {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .io-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-sub {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .grade-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>✏️ わくわく！かんじテスト</h1>
+      <p>ゆびで ぴたっと かいて、ランダム 2もん チャレンジ！</p>
+      <button type="button" class="parent-open-btn" id="open-parent-modal">
+        👨‍👩‍👧 おうちの人（かんじを追加・せってい）
+      </button>
+    </header>
+
+    <!-- 学年えらび -->
+    <section class="card">
+      <div class="section-title">
+        <span>🎒 がくねんを えらぼう</span>
+        <span id="pool-count-badge" style="font-size:12px; color:#64748b; font-weight:800;"></span>
+      </div>
+      <div class="grade-grid" id="grade-buttons"></div>
+    </section>
+
+    <!-- 点数表示（1問5点・100点満点） -->
+    <section class="score-bar">
+      <div class="score-box">
+        <div class="label">いまの 2もん（1もん5てん）</div>
+        <div class="val" id="round-score">0 / 10てん</div>
+      </div>
+      <div class="score-box blue">
+        <div class="label">100てんまんてん カウント</div>
+        <div class="val" id="hundred-score">0 / 100てん</div>
+      </div>
+      <div class="score-box green">
+        <div class="label">せいかいした かず</div>
+        <div class="val" id="correct-count">0 もん</div>
+      </div>
+    </section>
+
+    <!-- 2問のテストエリア -->
+    <div id="questions-container"></div>
+
+    <!-- 2問おわったときの応援カード -->
+    <section class="summary-box" id="summary-box">
+      <div class="stars" id="summary-stars">⭐⭐⭐</div>
+      <div class="summary-score" id="summary-score"></div>
+      <div class="summary-msg" id="summary-msg"></div>
+      <button class="btn-next" type="button" id="btn-new-2q">🎲 つぎの ランダム 2もんに ちょうせん！</button>
+    </section>
+  </div>
+
+  <!-- おうちの人向け：漢字追加・管理モーダル -->
+  <div class="modal-backdrop" id="parent-modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>👨‍👩‍👧 かんじの 追加・管理（おうちの人向け）</h2>
+        <button type="button" class="close-btn" id="close-parent-modal">✕ とじる</button>
+      </div>
+      <p style="font-size:12px; color:#475569; margin:0 0 12px; line-height:1.6;">
+        ここで追加した漢字は、このブラウザに自動保存され、選んだ学年のランダム2問に出題されます。<br />
+        例：「青」／「あおい」／前「」・漢字にするひらがな「あおい」・後「 そら」
+      </p>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="add-grade">学年</label>
+          <select id="add-grade">
+            <option value="1">1年生</option>
+            <option value="2">2年生</option>
+            <option value="3">3年生</option>
+            <option value="4">4年生</option>
+            <option value="5">5年生</option>
+            <option value="6">6年生</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="add-kanji">こたえの漢字（必須）</label>
+          <input type="text" id="add-kanji" placeholder="例：青、森、花" />
+        </div>
+        <div class="form-field">
+          <label for="add-yomi">よみかた（任意）</label>
+          <input type="text" id="add-yomi" placeholder="例：あお / あおい" />
+        </div>
+        <div class="form-field">
+          <label for="add-target">★漢字にするひらがな（必須）</label>
+          <input type="text" id="add-target" placeholder="例：あおい、てをとる" />
+        </div>
+        <div class="form-field">
+          <label for="add-before">前のことば（任意）</label>
+          <input type="text" id="add-before" placeholder="例：たかい " />
+        </div>
+        <div class="form-field">
+          <label for="add-after">後ろのことば（任意）</label>
+          <input type="text" id="add-after" placeholder="例： そら" />
+        </div>
+      </div>
+
+      <div class="phrase-preview" id="add-preview">
+        出題プレビュー：<span style="color:#e03e6d;">[あおい]</span>
+      </div>
+
+      <button type="button" class="btn-add-kanji" id="btn-save-new-kanji">
+        ＋ この漢字を追加する
+      </button>
+
+      <div class="custom-list">
+        <div style="font-size:13px; font-weight:900; margin-bottom:8px; color:#1e293b;">
+          追加済みの漢字一覧（<span id="custom-count">0</span>件）
+        </div>
+        <div id="custom-kanji-list"></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:6px;">
+          バックアップ・別端末への移行用（JSON）
+        </div>
+        <textarea id="json-io-area" rows="4" style="width:100%;" placeholder="JSONをコピーしたり、貼り付けて「読み込み」を押したりできます"></textarea>
+        <div class="io-row">
+          <button type="button" class="btn-sub" id="btn-export-json">📋 追加分をJSONコピー</button>
+          <button type="button" class="btn-sub" id="btn-import-json">📥 JSONを読み込む</button>
+          <button type="button" class="btn-sub" id="btn-clear-custom" style="color:#b91c1c;">🗑 追加分を全削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "wakuwaku_kanji_custom_v1";
+
+    // 基本の漢字データ（1年生は指定漢字 一〜十、青、手、天、男、女、山、木、大、小、空、子、先 と「あおい」「てをとる」などを収録）
+    const DEFAULT_KANJI_BANK = {
+      1: [
+        { kanji: "一", yomi: "いち / ひとつ", before: "1ばんめの ", target: "ひとつ", after: "め" },
+        { kanji: "二", yomi: "に / ふたつ", before: "", target: "ふたつ", after: "の りんご" },
+        { kanji: "三", yomi: "さん / みっつ", before: "", target: "みっつ", after: "の ほし" },
+        { kanji: "四", yomi: "し / よっつ", before: "", target: "よっつ", after: "の いす" },
+        { kanji: "五", yomi: "ご / いつつ", before: "", target: "いつつ", after: "の ボール" },
+        { kanji: "六", yomi: "ろく / むっつ", before: "", target: "むっつ", after: "の はな" },
+        { kanji: "七", yomi: "しち / ななつ", before: "", target: "ななつ", after: "の くるま" },
+        { kanji: "八", yomi: "はち / やっつ", before: "", target: "やっつ", after: "の キャンディ" },
+        { kanji: "九", yomi: "きゅう / く / ここのつ", before: "", target: "ここのつ", after: "の ほし" },
+        { kanji: "十", yomi: "じゅう / とお", before: "", target: "とお", after: "の ともだち" },
+        { kanji: "青", yomi: "あお / あおい", before: "", target: "あおい", after: " そら" },
+        { kanji: "手", yomi: "て", before: "", target: "て", after: "を あらう" },
+        { kanji: "手", yomi: "て", before: "", target: "てをとる", after: "（て を とる）" },
+        { kanji: "天", yomi: "てん", before: "", target: "てん", after: "き よほう" },
+        { kanji: "男", yomi: "おとこ", before: "", target: "おとこ", after: "のこ" },
+        { kanji: "女", yomi: "おんな", before: "", target: "おんな", after: "のこ" },
+        { kanji: "山", yomi: "やま", before: "たかい ", target: "やま", after: "に のぼる" },
+        { kanji: "木", yomi: "き", before: "おおきな ", target: "き", after: "の した" },
+        { kanji: "大", yomi: "おお / おおきい", before: "", target: "おおきい", after: " いぬ" },
+        { kanji: "小", yomi: "ちい / ちいさい", before: "", target: "ちいさい", after: " むし" },
+        { kanji: "空", yomi: "そら", before: "ひろい ", target: "そら", after: "を とぶ" },
+        { kanji: "子", yomi: "こ", before: "げんきな ", target: "こ", after: "ども" },
+        { kanji: "先", yomi: "さき / せん", before: "", target: "せん", after: "せい" },
+        { kanji: "先", yomi: "さき", before: "お ", target: "さき", after: "に どうぞ" }
+      ],
+      2: [
+        { kanji: "春", yomi: "はる", before: "", target: "はる", after: "の かぜ" },
+        { kanji: "夏", yomi: "なつ", before: "", target: "なつ", after: "やすみ" },
+        { kanji: "秋", yomi: "あき", before: "", target: "あき", after: "の そら" },
+        { kanji: "冬", yomi: "ふゆ", before: "", target: "ふゆ", after: "の ゆき" },
+        { kanji: "光", yomi: "ひかり", before: "まぶしい ", target: "ひかり", after: "" },
+        { kanji: "風", yomi: "かぜ", before: "つよい ", target: "かぜ", after: "が ふく" },
+        { kanji: "曜", yomi: "よう", before: "にち", target: "よう", after: "び" },
+        { kanji: "遠", yomi: "とお", before: "", target: "とお", after: "くへ いく" },
+        { kanji: "近", yomi: "ちか", before: "えきの ", target: "ちか", after: "く" },
+        { kanji: "強", yomi: "つよ", before: "", target: "つよ", after: "い ヒーロー" }
+      ],
+      3: [
+        { kanji: "泳", yomi: "およ", before: "プールで ", target: "およ", after: "ぐ" },
+        { kanji: "旅", yomi: "たび", before: "かぞくで ", target: "たび", after: "に でる" },
+        { kanji: "島", yomi: "しま", before: "うみの ", target: "しま", after: "" },
+        { kanji: "港", yomi: "みなと", before: "ふねが つく ", target: "みなと", after: "" },
+        { kanji: "橋", yomi: "はし", before: "かわに かかる ", target: "はし", after: "" },
+        { kanji: "植", yomi: "う", before: "はなを ", target: "う", after: "える" },
+        { kanji: "速", yomi: "はや", before: "でんしゃが ", target: "はや", after: "い" },
+        { kanji: "湯", yomi: "ゆ", before: "あたたかい ", target: "ゆ", after: "ぶね" }
+      ],
+      4: [
+        { kanji: "飛", yomi: "と", before: "とりと ", target: "と", after: "ぶ" },
+        { kanji: "晴", yomi: "は", before: "そらが ", target: "は", after: "れる" },
+        { kanji: "鏡", yomi: "かがみ", before: "", target: "かがみ", after: "を みる" },
+        { kanji: "笑", yomi: "わら", before: "みんなで ", target: "わら", after: "う" },
+        { kanji: "願", yomi: "ねが", before: "ほしに ", target: "ねが", after: "う" },
+        { kanji: "希", yomi: "き", before: "", target: "き", after: "ぼうの ひかり" },
+        { kanji: "覚", yomi: "おぼ", before: "かんじを ", target: "おぼ", after: "える" },
+        { kanji: "節", yomi: "せつ", before: "き", target: "せつ", after: "の へんか" }
+      ],
+      5: [
+        { kanji: "桜", yomi: "さくら", before: "", target: "さくら", after: "が さく" },
+        { kanji: "夢", yomi: "ゆめ", before: "おおきな ", target: "ゆめ", after: "を かなえる" },
+        { kanji: "旅", yomi: "たび", before: "しゅうがく", target: "りょこう", after: "（たび）" },
+        { kanji: "護", yomi: "まも", before: "しぜんを ", target: "まも", after: "る" },
+        { kanji: "責", yomi: "せき", before: "", target: "せき", after: "にんを もつ" },
+        { kanji: "質", yomi: "しつ", before: "し", target: "つもん", after: "する" },
+        { kanji: "確", yomi: "たし", before: "こたえを ", target: "たし", after: "かめる" },
+        { kanji: "豊", yomi: "ゆた", before: "こころ ", target: "ゆた", after: "かに そだつ" }
+      ],
+      6: [
+        { kanji: "尊", yomi: "とうと", before: "いのちを ", target: "とうと", after: "ぶ" },
+        { kanji: "秘", yomi: "ひ", before: "ふしぎな ", target: "ひ", after: "みつ" },
+        { kanji: "創", yomi: "つく", before: "あたらしい ものを ", target: "つく", after: "る" },
+        { kanji: "激", yomi: "はげ", before: "あめが ", target: "はげ", after: "しく ふる" },
+        { kanji: "誕", yomi: "たん", before: "お", target: "たん", after: "じょうび" },
+        { kanji: "誠", yomi: "まこと", before: "", target: "まこと", after: "の こころ" },
+        { kanji: "宝", yomi: "たから", before: "たいせつな ", target: "たから", after: "もの" },
+        { kanji: "輝", yomi: "かがや", before: "たいようが ", target: "かがや", after: "く" }
+      ]
+    };
+
+    // 親が追加した漢字: { id, grade, kanji, yomi, before, target, after }
+    let customKanjiList = [];
+
+    function loadCustomKanji() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            customKanjiList = parsed;
+          }
+        }
+      } catch (e) {
+        customKanjiList = [];
+      }
+    }
+
+    function saveCustomKanji() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customKanjiList));
+    }
+
+    function getBankForGrade(grade) {
+      const base = DEFAULT_KANJI_BANK[grade] || DEFAULT_KANJI_BANK[1];
+      const extra = customKanjiList.filter((item) => Number(item.grade) === Number(grade));
+      return [...base, ...extra];
+    }
+
+    const POINT_PER_QUESTION = 5;
+    const MAX_HUNDRED_SCORE = 100;
+
+    let currentGrade = 1;
+    let currentQuestions = [];
+    let answersState = [null, null];
+    let hundredScore = 0;
+    let totalCorrect = 0;
+
+    function pickRandomTwo(grade) {
+      const pool = [...getBankForGrade(grade)];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 2);
+    }
+
+    function updatePoolCountBadge() {
+      const total = getBankForGrade(currentGrade).length;
+      const customCnt = customKanjiList.filter((x) => Number(x.grade) === Number(currentGrade)).length;
+      const badge = document.getElementById("pool-count-badge");
+      badge.textContent = customCnt > 0 ? `もんだい ${total}こ（ついか +${customCnt}）` : `もんだい ${total}こ`;
+    }
+
+    function renderGradeButtons() {
+      const wrap = document.getElementById("grade-buttons");
+      wrap.innerHTML = "";
+      for (let g = 1; g <= 6; g++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "grade-btn" + (g === currentGrade ? " active" : "");
+        btn.textContent = `${g}ねん`;
+        btn.addEventListener("click", () => {
+          currentGrade = g;
+          renderGradeButtons();
+          updatePoolCountBadge();
+          startNewRound();
+        });
+        wrap.appendChild(btn);
+      }
+    }
+
+    function updateScoreUI() {
+      const roundPts = answersState.reduce((sum, st) => sum + (st === "maru" ? POINT_PER_QUESTION : 0), 0);
+      document.getElementById("round-score").textContent = `${roundPts} / 10てん`;
+      document.getElementById("hundred-score").textContent = `${hundredScore} / ${MAX_HUNDRED_SCORE}てん`;
+      document.getElementById("correct-count").textContent = `${totalCorrect} もん`;
+
+      const doneBoth = answersState[0] !== null && answersState[1] !== null;
+      const summaryEl = document.getElementById("summary-box");
+      if (doneBoth) {
+        summaryEl.classList.add("show");
+        const starsEl = document.getElementById("summary-stars");
+        const scoreEl = document.getElementById("summary-score");
+        const msgEl = document.getElementById("summary-msg");
+
+        if (roundPts === 10) {
+          starsEl.textContent = "⭐⭐⭐";
+          msgEl.textContent = "すごい！！2もん ぜんぶ せいかい！そのちょうし！";
+        } else if (roundPts === 5) {
+          starsEl.textContent = "⭐⭐";
+          msgEl.textContent = "ばっちり！5てん ゲット！つぎも やってみよう！";
+        } else {
+          starsEl.textContent = "⭐";
+          msgEl.textContent = "さいごまで かけて えらい！おてほんを みて もういちど！";
+        }
+        scoreEl.textContent = `こんかいの けっか：${roundPts}てん（1もん5てん）`;
+      } else {
+        summaryEl.classList.remove("show");
+      }
+    }
+
+    function setupCanvas(canvas, ghostKanji) {
+      const ctx = canvas.getContext("2d");
+      const size = 320;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+
+      let drawing = false;
+      let ghostVisible = false;
+
+      function drawGuideGrid() {
+        ctx.save();
+        ctx.clearRect(0, 0, size, size);
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(size / 2, 12);
+        ctx.lineTo(size / 2, size - 12);
+        ctx.moveTo(12, size / 2);
+        ctx.lineTo(size - 12, size / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (ghostVisible) {
+          ctx.fillStyle = "rgba(37, 150, 190, 0.14)";
+          ctx.font = `900 ${Math.floor(size * 0.68)}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(ghostKanji, size / 2, size / 2 + 6);
+        }
+        ctx.restore();
+      }
+
+      const strokeCanvas = document.createElement("canvas");
+      strokeCanvas.width = size * dpr;
+      strokeCanvas.height = size * dpr;
+      const sCtx = strokeCanvas.getContext("2d");
+      sCtx.scale(dpr, dpr);
+      sCtx.lineCap = "round";
+      sCtx.lineJoin = "round";
+      sCtx.lineWidth = 14;
+      sCtx.strokeStyle = "#0f172a";
+
+      function composite() {
+        drawGuideGrid();
+        ctx.drawImage(strokeCanvas, 0, 0, size, size);
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        drawing = true;
+        const rect = canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * size;
+        const y = ((e.clientY - rect.top) / rect.height) * size;
+        sCtx.beginPath();
+        sCtx.moveTo(x, y);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * size;
+        const y = ((e.clientY - rect.top) / rect.height) * size;
+        sCtx.lineTo(x, y);
+        sCtx.stroke();
+        composite();
+      });
+
+      canvas.addEventListener("pointerup", () => {
+        if (!drawing) return;
+        drawing = false;
+        sCtx.closePath();
+        composite();
+      });
+
+      canvas.addEventListener("pointercancel", () => {
+        drawing = false;
+      });
+
+      composite();
+
+      return {
+        clear() {
+          sCtx.clearRect(0, 0, size, size);
+          composite();
+        },
+        toggleGhost(btn) {
+          ghostVisible = !ghostVisible;
+          btn.classList.toggle("active", ghostVisible);
+          btn.textContent = ghostVisible ? "👀 おてほん：ON" : "👀 うすいおてほん";
+          composite();
+        }
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function startNewRound() {
+      currentQuestions = pickRandomTwo(currentGrade);
+      answersState = [null, null];
+      updateScoreUI();
+
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="q-badge-row">
+            <span class="q-num-badge">だい ${idx + 1} もん（${currentGrade}ねんせい）</span>
+            <span class="q-point-badge">せいかいで +5てん</span>
+          </div>
+          <div class="prompt-box">
+            <div class="prompt-phrase">
+              ${escapeHtml(q.before)}<span class="target-hiragana">${escapeHtml(q.target)}</span>${escapeHtml(q.after)}
+            </div>
+            <div class="prompt-hint">「${escapeHtml(q.target)}」の ぶぶんを かんじに なおして かこう！</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-${idx}"></canvas>
+          </div>
+          <div class="canvas-tools">
+            <button type="button" class="tool-btn" id="clear-${idx}">🧹 けす</button>
+            <button type="button" class="tool-btn" id="ghost-${idx}">👀 うすいおてほん</button>
+          </div>
+          <div class="answer-reveal" id="reveal-${idx}">
+            <div style="font-size:12px; font-weight:800; color:#92400e;">こたえ</div>
+            <div class="answer-kanji">${escapeHtml(q.kanji)}</div>
+            <div class="answer-yomi">よみかた：${escapeHtml(q.yomi || "—")}</div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="check-${idx}">✨ こたえを みる</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" class="btn-maru" id="maru-${idx}">⭕ できた</button>
+              <button type="button" class="btn-batsu" id="batsu-${idx}">❌ もう1かい</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const canvas = document.getElementById(`canvas-${idx}`);
+        const controls = setupCanvas(canvas, q.kanji);
+
+        document.getElementById(`clear-${idx}`).addEventListener("click", () => controls.clear());
+        const ghostBtn = document.getElementById(`ghost-${idx}`);
+        ghostBtn.addEventListener("click", () => controls.toggleGhost(ghostBtn));
+
+        document.getElementById(`check-${idx}`).addEventListener("click", () => {
+          document.getElementById(`reveal-${idx}`).classList.add("show");
+        });
+
+        const maruBtn = document.getElementById(`maru-${idx}`);
+        const batsuBtn = document.getElementById(`batsu-${idx}`);
+
+        maruBtn.addEventListener("click", () => {
+          const prev = answersState[idx];
+          if (prev !== "maru") {
+            hundredScore = Math.min(MAX_HUNDRED_SCORE, hundredScore + POINT_PER_QUESTION);
+            totalCorrect += 1;
+            answersState[idx] = "maru";
+          }
+          maruBtn.style.outline = "4px solid #065f46";
+          batsuBtn.style.outline = "none";
+          document.getElementById(`reveal-${idx}`).classList.add("show");
+          updateScoreUI();
+        });
+
+        batsuBtn.addEventListener("click", () => {
+          const prev = answersState[idx];
+          if (prev === "maru") {
+            hundredScore = Math.max(0, hundredScore - POINT_PER_QUESTION);
+            totalCorrect = Math.max(0, totalCorrect - 1);
+          }
+          answersState[idx] = "batsu";
+          batsuBtn.style.outline = "4px solid #881337";
+          maruBtn.style.outline = "none";
+          document.getElementById(`reveal-${idx}`).classList.add("show");
+          updateScoreUI();
+        });
+      });
+    }
+
+    /* おうちの人モーダル処理 */
+    const modal = document.getElementById("parent-modal");
+    const addBeforeEl = document.getElementById("add-before");
+    const addTargetEl = document.getElementById("add-target");
+    const addAfterEl = document.getElementById("add-after");
+    const addKanjiEl = document.getElementById("add-kanji");
+    const addYomiEl = document.getElementById("add-yomi");
+    const addGradeEl = document.getElementById("add-grade");
+
+    function updatePreview() {
+      const b = escapeHtml(addBeforeEl.value);
+      const t = escapeHtml(addTargetEl.value || "ひらがな");
+      const a = escapeHtml(addAfterEl.value);
+      document.getElementById("add-preview").innerHTML =
+        `出題プレビュー：${b}<span style="background:#ffe5ec; color:#e03e6d; padding:1px 8px; border-radius:8px; border:1.5px solid #ff5c8a;">${t}</span>${a}`;
+    }
+
+    [addBeforeEl, addTargetEl, addAfterEl].forEach((el) => {
+      el.addEventListener("input", updatePreview);
+    });
+
+    function renderCustomKanjiList() {
+      const listEl = document.getElementById("custom-kanji-list");
+      document.getElementById("custom-count").textContent = customKanjiList.length;
+
+      if (customKanjiList.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12px; color:#64748b;">まだ追加された漢字はありません。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      customKanjiList.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "custom-item";
+        row.innerHTML = `
+          <div>
+            <strong>【${item.grade}年】</strong>
+            <span style="font-size:16px; font-weight:900; color:#e03e6d;">${escapeHtml(item.kanji)}</span>
+            （${escapeHtml(item.before)}<strong>${escapeHtml(item.target)}</strong>${escapeHtml(item.after)}）
+            ${item.yomi ? `<span style="color:#64748b;"> / ${escapeHtml(item.yomi)}</span>` : ""}
+          </div>
+        `;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-del-small";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => {
+          customKanjiList = customKanjiList.filter((x) => x.id !== item.id);
+          saveCustomKanji();
+          renderCustomKanjiList();
+          updatePoolCountBadge();
+        });
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("open-parent-modal").addEventListener("click", () => {
+      addGradeEl.value = String(currentGrade);
+      updatePreview();
+      renderCustomKanjiList();
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("close-parent-modal").addEventListener("click", () => {
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    document.getElementById("btn-save-new-kanji").addEventListener("click", () => {
+      const grade = Number(addGradeEl.value);
+      const kanji = addKanjiEl.value.trim();
+      const target = addTargetEl.value.trim();
+      const yomi = addYomiEl.value.trim();
+      const before = addBeforeEl.value;
+      const after = addAfterEl.value;
+
+      if (!kanji || !target) {
+        alert("「こたえの漢字」と「★漢字にするひらがな」を入力してください。");
+        return;
+      }
+
+      customKanjiList.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        grade,
+        kanji,
+        yomi,
+        before,
+        target,
+        after
+      });
+      saveCustomKanji();
+
+      addKanjiEl.value = "";
+      addYomiEl.value = "";
+      addTargetEl.value = "";
+      addBeforeEl.value = "";
+      addAfterEl.value = "";
+      updatePreview();
+      renderCustomKanjiList();
+      updatePoolCountBadge();
+      alert(`【${grade}年生】に「${kanji}（${target}）」を追加しました！`);
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const text = JSON.stringify(customKanjiList, null, 2);
+      const area = document.getElementById("json-io-area");
+      area.value = text;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      alert("追加した漢字データをJSONで表示・コピーしました。");
+    });
+
+    document.getElementById("btn-import-json").addEventListener("click", () => {
+      const area = document.getElementById("json-io-area");
+      try {
+        const parsed = JSON.parse(area.value);
+        if (!Array.isArray(parsed)) throw new Error("Array required");
+        const valid = parsed
+          .filter((x) => x && x.kanji && x.target)
+          .map((x) => ({
+            id: x.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            grade: Math.min(6, Math.max(1, Number(x.grade) || 1)),
+            kanji: String(x.kanji).trim(),
+            yomi: String(x.yomi || "").trim(),
+            before: String(x.before || ""),
+            target: String(x.target).trim(),
+            after: String(x.after || "")
+          }));
+        customKanjiList = [...customKanjiList, ...valid];
+        saveCustomKanji();
+        renderCustomKanjiList();
+        updatePoolCountBadge();
+        alert(`${valid.length}件の漢字を取り込みました！`);
+      } catch (e) {
+        alert("JSONの形式が正しくありません。書き出したJSONをそのまま貼り付けてください。");
+      }
+    });
+
+    document.getElementById("btn-clear-custom").addEventListener("click", () => {
+      if (customKanjiList.length === 0) return;
+      if (!confirm("追加した漢字をすべて削除しますか？（元から入っている漢字は残ります）")) return;
+      customKanjiList = [];
+      saveCustomKanji();
+      renderCustomKanjiList();
+      updatePoolCountBadge();
+    });
+
+    document.getElementById("btn-new-2q").addEventListener("click", () => {
+      if (hundredScore >= MAX_HUNDRED_SCORE) {
+        hundredScore = 0;
+      }
+      startNewRound();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    loadCustomKanji();
+    renderGradeButtons();
+    updatePoolCountBadge();
+    startNewRound();
+  </script>
+</body>
+</html>
