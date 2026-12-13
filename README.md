@@ -1,0 +1,2 @@
+# kanji_Practice_syogakusei
+子どもたちの漢字練習アプリ
